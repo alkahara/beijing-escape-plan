@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#faf6e9" />
+    <title>逐野 · 轨道之外，生活之中</title>
+    <link rel="stylesheet" href="/dev/bird/style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="#M1"
+        ><svg width="36" height="28" viewBox="0 0 60 40" aria-hidden="true">
+          <path
+            d="M3 25Q17 3 30 23Q43 4 57 10M30 23L36 31"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+          /></svg
+        >逐野<span>轨道之外，生活之中</span></a
+      >
+      <nav aria-label="主要空间">
+        <a href="#D1"><img src="/dev/bird/discover.svg" alt="" />发现</a
+        ><a href="#M1"><img src="/dev/bird/map.svg" alt="" />地图</a
+        ><a href="#P1"><img src="/dev/bird/depart.svg" alt="" />出发</a
+        ><a href="#E1"><img src="/dev/bird/meet.svg" alt="" />相遇</a
+        ><a href="#R1"><img src="/dev/bird/memory.svg" alt="" />足迹</a>
+      </nav>
+      <button id="account">我的</button>
+    </header>
+    <main id="app" tabindex="-1"></main>
+    <button class="agent-launch" id="agent-toggle">⌁ 和飞鸟聊聊</button>
+    <dialog id="agent">
+      <div class="chat-head">
+        <div>
+          <strong>飞鸟</strong><small id="agent-mode">你的旅行搭子</small>
+        </div>
+        <button id="agent-close" aria-label="关闭飞鸟">×</button>
+      </div>
+      <div id="messages" role="log" aria-live="polite"></div>
+      <form id="chat-form">
+        <label class="sr-only" for="chat-input">告诉飞鸟你的想法</label
+        ><textarea
+          id="chat-input"
+          placeholder="这个周末想看海，周日早些回家…"
+          required
+          maxlength="12000"
+        ></textarea
+        ><button class="primary">发送 ↗</button>
+      </form>
+    </dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script src="/dev/bird/app.js" defer></script>
+    <script src="/dev/bird/features.js" defer></script>
+  </body>
+</html>

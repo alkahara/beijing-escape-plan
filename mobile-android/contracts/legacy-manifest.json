@@ -1,0 +1,802 @@
+[
+  {
+    "path": "backend/README.md",
+    "bytes": 5418,
+    "sha256": "8bb5b61e765e0b198c60e324df679e0d5ca93e5c72801e95c10f2367343aaae2"
+  },
+  {
+    "path": "backend/agent_runtime.py",
+    "bytes": 4763,
+    "sha256": "d958df9e84570a290f54892008f57146196952d0f78cb2f71cfc86e796772256"
+  },
+  {
+    "path": "backend/community.py",
+    "bytes": 15358,
+    "sha256": "608bd5a2e7aed717a320b9f82f10c3c8a265ac2eaec4751261e0922860172cfb"
+  },
+  {
+    "path": "backend/planning.py",
+    "bytes": 4884,
+    "sha256": "7190211a96a536f8e9b9f5dfd8c5c91809c6b9a2abd9ed7e35bbb0e4cec8223a"
+  },
+  {
+    "path": "backend/server.py",
+    "bytes": 27842,
+    "sha256": "9f7bf78ed49ba530408ddb9d39179b26866ad287ce31ea935a5d2aacc766dfe1"
+  },
+  {
+    "path": "data/research/城市实用资料-样板3城.json",
+    "bytes": 351779,
+    "sha256": "ebed807423d32b940a07daeb3778f537f40b3e4160bc487e34231eac42431dc1"
+  },
+  {
+    "path": "data/周末铁路车次.json",
+    "bytes": 289979,
+    "sha256": "a7d98292ed1503c49a16d3295303cfde41999af0dfd6ffdf1dce5f3196239624"
+  },
+  {
+    "path": "data/地方风土资料.json",
+    "bytes": 75546,
+    "sha256": "2e95f636dcd2d0cec6dbb0d05fc386a2edd74a2e69161ed7445eefe7ca780fdc"
+  },
+  {
+    "path": "data/城市独特性评分.json",
+    "bytes": 130544,
+    "sha256": "add94a900493cec0caeacacd02228f7bb96b884a0b4b6a5a34925e458e76d206"
+  },
+  {
+    "path": "data/线路补充资料.json",
+    "bytes": 54876,
+    "sha256": "2369bb74bea7e020dda4d423a949ca42a17c5185de19418dcb227f08072d4bf5"
+  },
+  {
+    "path": "dev/assets/city-research-data.js",
+    "bytes": 254923,
+    "sha256": "d4e0ccd9e43152108b0587b45249e5b30bd8cd0c63af61ed7642558d1538e861"
+  },
+  {
+    "path": "dev/assets/map-metrics.css",
+    "bytes": 6529,
+    "sha256": "5e831cea597640d159dad114c5f096cd4e22b417c7c4364d68c0a601b2a3491f"
+  },
+  {
+    "path": "dev/assets/maplibre-LICENSE.txt",
+    "bytes": 5984,
+    "sha256": "ee5fc05a0677eaf69601d2c7db0d9ecd6cc27c3abc1d0733bc9ed34707cf8ef2"
+  },
+  {
+    "path": "dev/assets/maplibre-gl.css",
+    "bytes": 69422,
+    "sha256": "792ac997dcf6ae6f643eb4e2dee4630c85e7056526bd8fb85ffe83c67d6c41b4"
+  },
+  {
+    "path": "dev/assets/maplibre-gl.js",
+    "bytes": 939308,
+    "sha256": "b5a34e6930ff937dbbb9eec8892cffb80ba473cce88ae5ca8c4654432f5f0ebc"
+  },
+  {
+    "path": "dev/assets/provinces.js",
+    "bytes": 528764,
+    "sha256": "0c8118c84a0465dc09b723572c1bb276e2a41265891c5f43339dbd8511d3a2b7"
+  },
+  {
+    "path": "dev/assets/rail-basemap.js",
+    "bytes": 21962,
+    "sha256": "a3d1b52785a02060bd06705eb812251b1ede096b1c3d5dce7d1e9bfea5de8f00"
+  },
+  {
+    "path": "dev/assets/travel-data.js",
+    "bytes": 132059,
+    "sha256": "0b69ee4cccb546f15d597f0a5f6a1f0ea63dc5fe84e467b35a199aea2cb8ed5e"
+  },
+  {
+    "path": "dev/assets/travel-map.css",
+    "bytes": 17301,
+    "sha256": "d650b39d554b2ea096fa2f036638430ec21f427973d732e8187e8086cfee8695"
+  },
+  {
+    "path": "dev/assets/travel-map.js",
+    "bytes": 36342,
+    "sha256": "95aad7cec00ccfe287a6e2faa3e30890a3499e2bdae506e28400b934b903ed5d"
+  },
+  {
+    "path": "dev/assets/weekend-trains-data.js",
+    "bytes": 187617,
+    "sha256": "b90faeea1e70c34e1596145552a42d03c9477c46fda18c70cfd784dada846f85"
+  },
+  {
+    "path": "dev/assets/weekend-trains.js",
+    "bytes": 6701,
+    "sha256": "1315d2e889e2b07d93bef4217b82d704946c5761312727e3fa2858ceb64a7e09"
+  },
+  {
+    "path": "dev/bird/app.js",
+    "bytes": 43215,
+    "sha256": "50b758a63b88aa80115a65ac4c8256f451555105e99badc98ee8f065427eebfd"
+  },
+  {
+    "path": "dev/bird/bird.svg",
+    "bytes": 315,
+    "sha256": "3ddce7a0755d366e71208866f27399dc545d9ac4ca15cfef0b84d51cc8681d8e"
+  },
+  {
+    "path": "dev/bird/depart.svg",
+    "bytes": 779,
+    "sha256": "140017e0233581a46e7c53e0397a1ff7bc00046de7445525765e75305c7b396b"
+  },
+  {
+    "path": "dev/bird/discover.svg",
+    "bytes": 667,
+    "sha256": "8dad084d953121191ee6a1df64abb98a64234964f745b4266f1eb40280325812"
+  },
+  {
+    "path": "dev/bird/features.js",
+    "bytes": 63555,
+    "sha256": "15f67a76c74cc262512ba5bb089dbb1aa4face581ba426b5d71c1511f4fd391b"
+  },
+  {
+    "path": "dev/bird/index.html",
+    "bytes": 2198,
+    "sha256": "d4f472086424c864ea98535c8cf24a98bdfe07dd482925bbc66a65d66a0ebb2c"
+  },
+  {
+    "path": "dev/bird/logo.svg",
+    "bytes": 1201,
+    "sha256": "3d2a814a4ba0d09c086623d409dac7374ddeb5ad0c0d465dd055e9fb5ae06012"
+  },
+  {
+    "path": "dev/bird/map.svg",
+    "bytes": 786,
+    "sha256": "80f66e2c23cc1dc0cc43380ba9429363d41753484518ad67f6e81971877c0a39"
+  },
+  {
+    "path": "dev/bird/meet.svg",
+    "bytes": 744,
+    "sha256": "d6d16f8e3a9f838a34df98dbc22cfa0d371a9635a897c335f4985284b6a26b45"
+  },
+  {
+    "path": "dev/bird/memory.svg",
+    "bytes": 890,
+    "sha256": "e6362bfc008be075a432e1181d82afee6bff160e85be3707a7c3ea6ae9cedf70"
+  },
+  {
+    "path": "dev/bird/pages.json",
+    "bytes": 16002,
+    "sha256": "04d84ddde8363077a137987cbaa63129de1b61ca664bb76a5026f1b217482401"
+  },
+  {
+    "path": "dev/bird/style.css",
+    "bytes": 11557,
+    "sha256": "734ae04b1bbb938b507d406753adbe03ee816eece6da9e1ae75b4b5798ec4ad4"
+  },
+  {
+    "path": "dev/index.html",
+    "bytes": 10334,
+    "sha256": "60d176dafe40cd5af88960cfb0560e896c800910f0633cae4806d06bfc0cfdbe"
+  },
+  {
+    "path": "mcp/README.md",
+    "bytes": 2900,
+    "sha256": "b5441914e7b3e7b75473ec1772212428579cb7b5ac655f05812a3166158fcc34"
+  },
+  {
+    "path": "mcp/core.py",
+    "bytes": 6106,
+    "sha256": "fa7c596ed8ff055ab8a8e8f7725e2eaff8e315e4fe7914cf5e3556ad24ba910b"
+  },
+  {
+    "path": "v2/DATA_LICENSE.md",
+    "bytes": 1328,
+    "sha256": "735179b4fd3d02c3166da5ea9cd64a91f639b36cd6aee3a73f5019991634a5d5"
+  },
+  {
+    "path": "v2/assets/maplibre-LICENSE.txt",
+    "bytes": 5984,
+    "sha256": "ee5fc05a0677eaf69601d2c7db0d9ecd6cc27c3abc1d0733bc9ed34707cf8ef2"
+  },
+  {
+    "path": "v2/assets/maplibre-gl.css",
+    "bytes": 69422,
+    "sha256": "792ac997dcf6ae6f643eb4e2dee4630c85e7056526bd8fb85ffe83c67d6c41b4"
+  },
+  {
+    "path": "v2/assets/maplibre-gl.js",
+    "bytes": 939308,
+    "sha256": "b5a34e6930ff937dbbb9eec8892cffb80ba473cce88ae5ca8c4654432f5f0ebc"
+  },
+  {
+    "path": "v2/assets/rail-basemap.js",
+    "bytes": 21962,
+    "sha256": "a3d1b52785a02060bd06705eb812251b1ede096b1c3d5dce7d1e9bfea5de8f00"
+  },
+  {
+    "path": "v2/assets/rail-data-metadata.json",
+    "bytes": 490,
+    "sha256": "9e8dc31aba7d5b1226eb5abf2051ae3c10e346fb4106e963c499a6e8692ea37e"
+  },
+  {
+    "path": "v2/assets/rail-data.js",
+    "bytes": 8823243,
+    "sha256": "2a032a7cda0483fcee7d2a242b178fcbfe408ef8d1a7a075b62c8e7b9dbae66f"
+  },
+  {
+    "path": "v2/assets/rail-map.css",
+    "bytes": 6204,
+    "sha256": "85b7c9ee18d0f080fa02223995fd24ea4a330ac39242b02f26ba9b8f1f7abd36"
+  },
+  {
+    "path": "v2/assets/rail-map.js",
+    "bytes": 16193,
+    "sha256": "4387940733f58bf09cfff459f1d7b5bfc118bb3e17824faadc779a144befd485"
+  },
+  {
+    "path": "v2/assets/rail-tourism-data.js",
+    "bytes": 35237,
+    "sha256": "6c217000803a0aebb90d23678ed9b61858777ab8d861a652ebdb866467ed6549"
+  },
+  {
+    "path": "v2/assets/rail-tourism.js",
+    "bytes": 8222,
+    "sha256": "1f5f3745a0b3b5f12b3bfb943514160370840017a0dce870766411c998167595"
+  },
+  {
+    "path": "v2/beijing_real_rail_map_v2.html",
+    "bytes": 5722,
+    "sha256": "d61363212964175fcfc71fa78fcb549b55e5ed5999d43323076e696f050cdf79"
+  },
+  {
+    "path": "v2/data/rail-basemap-style.json",
+    "bytes": 27715,
+    "sha256": "e77193b7c893e9747f978f54ea05e8ccefe1a495923ccff995314f5224865f79"
+  },
+  {
+    "path": "v2/data/rail-city-layout.json",
+    "bytes": 9273,
+    "sha256": "6ac90b412b00e7cccb2da058d50977712e99fb0657ed1ee2cff59c5b4c5ba114"
+  },
+  {
+    "path": "v2/data/rail-test.json",
+    "bytes": 2945407,
+    "sha256": "af93fd00ed69c0933d2f44f55a71d4792c81fc7c9830aae5bdb12d738757e184"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/001_八达岭.md",
+    "bytes": 1759,
+    "sha256": "88680a995e342aa469a4742c55629240941ebbfefa576f725634b0a5df8cbb8d"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/002_延庆.md",
+    "bytes": 1853,
+    "sha256": "318f05e89ea5b9e7cb813bbe9875560272940fd474cab784fae407ea6f8089d7"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/003_怀来.md",
+    "bytes": 1982,
+    "sha256": "b97451e91c8d74c85689e1cc503233ae6ad3e038d63a443635a808a11da10ff3"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/004_张家口.md",
+    "bytes": 1952,
+    "sha256": "58df7399fd679829eaad1b1da51f2866ba5709c86083d089225a2921f33ef327"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/005_崇礼.md",
+    "bytes": 1801,
+    "sha256": "f5a72e7370e6e1eab7fe2dc7b31ce46b43c4aea34576a586c8837006afac0aa6"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/006_乌兰察布.md",
+    "bytes": 2050,
+    "sha256": "0391f7ba5d1694593fd23d8ef1bb341baf31b04a11edfc19de746b3d7f37ca9e"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/007_呼和浩特.md",
+    "bytes": 1958,
+    "sha256": "3d48f49f5586af787734369bfc5cb26cfd69e1976d7ac457f67138f8e211d3b8"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/008_包头.md",
+    "bytes": 1942,
+    "sha256": "8c5540bece929c03c55a3c9d66cd3702324f182ac53d5d9fa2ea82dd86d89929"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/009_大同.md",
+    "bytes": 2041,
+    "sha256": "56f18b28b389a646d235f2393c5758e1ce45a1e3518ef945535221f12d69a2e2"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/010_浑源.md",
+    "bytes": 1877,
+    "sha256": "2f4576f1fb0f747f352386bcdc0a49813ee2239056a8c2def77062da0f3a5377"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/011_应县.md",
+    "bytes": 1946,
+    "sha256": "5e4831dfe2f6b288e4e0ee47cfc2a9a2eb5f487623ff918185ee58dad0afcd37"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/012_朔州.md",
+    "bytes": 1870,
+    "sha256": "eda39fdf3e3d5cb30594d0bef2418695c2991faf3386c7832a1a014e58fe809c"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/013_忻州.md",
+    "bytes": 2025,
+    "sha256": "5347d85048bf66489c289241a8b01293ebd39ba3d857ee9b65c513e1c77b06e3"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/014_太原.md",
+    "bytes": 1970,
+    "sha256": "855ba11c44c40fbbc836465aeb6c5fab93a9ba70c350b70501d90fccd279fd0f"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/015_晋中-太谷-祁县.md",
+    "bytes": 1920,
+    "sha256": "9c768578857376a85c7cd8a472e9775cea7fa3906758dc2690a7a565e036c740"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/016_平遥.md",
+    "bytes": 2078,
+    "sha256": "03baf210f0707f77dab8b57852e6a20c037084d9cea4ec7472cd00934ad0665f"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/017_介休.md",
+    "bytes": 1969,
+    "sha256": "62acd3f9e2e8c386b907206012674c1419c4fe08184913688f22d23ac6a1e4fa"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/018_灵石.md",
+    "bytes": 1789,
+    "sha256": "8978db5073a4721129a1e3a0c0098be12cbab204dbbb4f8338049dc4f5cce680"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/019_临汾-洪洞.md",
+    "bytes": 1893,
+    "sha256": "7f13124966349e5ff62dd3eb9ac7dee4ba1457a5b28dd535622a1dfe35ed7e51"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/020_运城.md",
+    "bytes": 1974,
+    "sha256": "fc17c7cd751a5956a804976538b3483daf9b7676d4347954ccc6b3c32b8ac76e"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/021_涿州.md",
+    "bytes": 1804,
+    "sha256": "a7e12c9a7975f718f319e14da836bf85b02f9bc53e8ddc406cb8794405cc7587"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/022_保定.md",
+    "bytes": 1944,
+    "sha256": "f99819f836e20beb7b07ca34099c7d0b5543d8a065a1173e51168b1c6dd241b0"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/023_定州.md",
+    "bytes": 1827,
+    "sha256": "5a1a5974898d8165bd34b35da05a0a906fb24cd7dd965e8967dc6ead1912b6d8"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/024_石家庄-正定.md",
+    "bytes": 1950,
+    "sha256": "1eeee8180f46631e7c359b73815412205350b230708d2856da9119bd3070e014"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/025_邢台.md",
+    "bytes": 1789,
+    "sha256": "67ef533f0ce17badf8a102cc223d57c12e36806f0a7025df128ef2ed9476a0a2"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/026_邯郸.md",
+    "bytes": 1859,
+    "sha256": "57ac6f69773de7fd66aa68272b7a1c1258748c6f9ae32dc90a9117e52648108b"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/027_安阳-林州.md",
+    "bytes": 2086,
+    "sha256": "d617beb876ad77b6561833b69ff66f18732a05af7897a8e8610fa84d283339db"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/028_鹤壁.md",
+    "bytes": 1943,
+    "sha256": "db27b7d316676399342c4f407073a1803ff630d198ec58dcddbef764812d33f3"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/029_新乡.md",
+    "bytes": 1817,
+    "sha256": "30f25859454b4390a1df067da3f2561fbc59dcc8ce11a67c88634642326cf30b"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/030_郑州-登封.md",
+    "bytes": 2038,
+    "sha256": "05787ea584482f5aa7441fd48fc4f888e5727fa9dd03ff3150abb0f0f2ce1634"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/031_洛阳.md",
+    "bytes": 1988,
+    "sha256": "e4cc93bcc4884dfd5ccde61f00e25aab0351f038e77889a59a897cf06d33cddb"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/032_开封.md",
+    "bytes": 1964,
+    "sha256": "ddd147a9294f6563810c976597cb82c7a0825bce33a04209760e7cbaef290bec"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/033_许昌.md",
+    "bytes": 1715,
+    "sha256": "82c106527065bf34b9c31d857e6b9830521b72dda930168faf8220a11852876a"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/034_漯河.md",
+    "bytes": 1751,
+    "sha256": "860228b4a4ec37bbebfd6f8231e0ceb47c277de1cb9e26ccfb78680ba9a38e4c"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/035_驻马店.md",
+    "bytes": 1675,
+    "sha256": "97c0c45cf7bec485304136efc52f32e916e77f9bc55060c526942752c3b330b9"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/036_雄安.md",
+    "bytes": 1884,
+    "sha256": "c1f2b96a8384ea9a16386e197be23ecd7a6ba78e41e97eed27abcbd571fbfa8a"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/037_任丘-河间.md",
+    "bytes": 1769,
+    "sha256": "c9b2c8c0f122a717e050dbbdc57d67e32dd1f903768f3db7718468cdcbaa6b02"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/038_深州.md",
+    "bytes": 1807,
+    "sha256": "2f151d6b29f2aebe93ea0c2b63e36a5284a948ef08b3ef4de20ab9b494a3290c"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/039_衡水.md",
+    "bytes": 1854,
+    "sha256": "12ad4cf55933ed98c424b36a65bf1c932d9c6ddf99400bc993c10d7f2a26d8b6"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/040_临清.md",
+    "bytes": 1797,
+    "sha256": "0c86f0b5e1777d41fc0d7cc957af7d08cd8f82233c630f78b4e80bd4c4b2c337"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/041_聊城.md",
+    "bytes": 1778,
+    "sha256": "8d6564c4cd7e9fa3e7e62cbac122a47eb712f12499d962e241c047b53f8a861a"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/042_梁山.md",
+    "bytes": 1739,
+    "sha256": "aca3feb4cf77631114b2a839f845f7a3b25a7f88b1380e82f4aba20314986d7c"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/043_郓城.md",
+    "bytes": 1766,
+    "sha256": "e69251460b506ed74495f7dee63bc8e66703470bcba45dd00d0d14fe363c6f0d"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/044_菏泽.md",
+    "bytes": 1882,
+    "sha256": "96bdf5434263c45b7f35d53c3b60631996a09e6a4cd0c3663d2c0b13d6fca6cc"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/045_商丘.md",
+    "bytes": 1864,
+    "sha256": "4507e20e016f04bedac8d2b98dc1998a910114b7aa26d449baa3f9b96df8927e"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/046_廊坊.md",
+    "bytes": 2006,
+    "sha256": "b4403dc0256ec39924e03a6cbc498c396c7a3e92425d42f2900edc8fcf39b048"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/047_沧州.md",
+    "bytes": 1972,
+    "sha256": "5033d00f3162c726da5f18e83f5dec5bd41907a91c2dcf2ed53a7f461e81111c"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/048_德州.md",
+    "bytes": 1757,
+    "sha256": "6748b72b64ba97dd88a5a876fbf99726e5dfe6260654f8a40196178ba4702f54"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/049_济南.md",
+    "bytes": 1862,
+    "sha256": "3705fa47fa5e38d47dd1ef1e45518243cbd7f852b029ae0dc3e6bc5001d41973"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/050_泰安.md",
+    "bytes": 1985,
+    "sha256": "43163cd1a0d9a6545c61f395726a7b058f579cf8755d7c871025a151c0736739"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/051_曲阜.md",
+    "bytes": 1934,
+    "sha256": "c7c13c87d28e09a3e9e74b6b2788d454a08e938dd8bc8fa02b88939708d43af1"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/052_滕州.md",
+    "bytes": 1832,
+    "sha256": "1d86d6f8d3143e53fe23f8ceec2c93cdee541499d13c55862b204731e8bebbee"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/053_枣庄.md",
+    "bytes": 1805,
+    "sha256": "e1bd7cb3c7247f26551601f28b3fd13be0308e39f160b1c2dd69931ffc166f3d"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/054_徐州.md",
+    "bytes": 1856,
+    "sha256": "50bb2192741503592f4df86eea98d04ad250a3d232b4806114aaef5cbda52f90"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/055_宿州-萧县.md",
+    "bytes": 1806,
+    "sha256": "72a57d483a91cc612cc9732b151500529668da00774207d51ef55eaf998a2314"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/056_蚌埠.md",
+    "bytes": 1900,
+    "sha256": "5f0a0392af84b150549fa1d11201e23b08388d1d70643bc1927efc56e5116cd8"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/057_滁州.md",
+    "bytes": 1780,
+    "sha256": "57bd0353a726c2d5131e984790aa43a7a35f762228ac17346acb09b4ef7d663c"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/058_合肥.md",
+    "bytes": 2061,
+    "sha256": "b21e341aa5f21580d04d5e903d4dcec5e6143ff07870dd21bfa9638eb30822dd"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/059_淄博.md",
+    "bytes": 1926,
+    "sha256": "3efb05790cd2a0c29503df381711d3dbe5d4e65a06d23a06bf51f5dcbc51a9e9"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/060_青州.md",
+    "bytes": 1820,
+    "sha256": "e218d1c41ef6f9de7ba4665d1527426ffa2a9ec47952c021d9c74eb707bbce70"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/061_潍坊.md",
+    "bytes": 2008,
+    "sha256": "b7a2d2923138322b45d3bdb991db96dde96a4de2d59e8ee640ac5e067b2166d1"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/062_青岛.md",
+    "bytes": 1932,
+    "sha256": "d1179c636678b21c7d24dc60b6d600f6ea281708b89582b669d2e9989779ac77"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/063_泗水-蒙山区域.md",
+    "bytes": 1957,
+    "sha256": "a4c45228f6747d6d9f14db63f1eae53f12ef3962a1802ba313b52c1a2daaa0ff"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/064_临沂.md",
+    "bytes": 1934,
+    "sha256": "e9eea95d41850963ecdb9bfb006b11f7c29207a08dd80b797effdef35abdaaf8"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/065_日照.md",
+    "bytes": 1876,
+    "sha256": "0f5900a2994e80547296e4589cd7ddb3ff2d67f9dbd8264d63b03ed21bcf4393"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/066_济宁.md",
+    "bytes": 1784,
+    "sha256": "b3498a7283c36d202fb6390dd7ed2759c77fbf4934f8051d98851ad87df4a7fd"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/067_天津市区.md",
+    "bytes": 2082,
+    "sha256": "5671c190c832528bad3eb936d5ea0bb19557033c18500a4498fa882be35056e1"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/068_武清.md",
+    "bytes": 1838,
+    "sha256": "b84c47613ef0b44682e23956527ff846f3ba9f089f2e3e0e80d54f1e5aa99659"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/069_天津滨海.md",
+    "bytes": 1840,
+    "sha256": "9a9d9f7fbf7c9f3a4b36a3053dbb2a4d9d5f8e53d070eba774dcaff69ba425e3"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/070_香河.md",
+    "bytes": 1772,
+    "sha256": "865b4a71aea236311666e9f719f36ba3d05b978b3631488bdf276a5ccb7e5a01"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/071_宝坻-北辰.md",
+    "bytes": 1845,
+    "sha256": "891cb01ced17b26e16504489848109f052f0c38a68c50e8f73d76e13873b746c"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/072_唐山.md",
+    "bytes": 2084,
+    "sha256": "6683b7ad8dc5ca9187f82e66095e0ccdfb6e5da1fca0ea95e9a4be4443d8953b"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/073_北戴河-昌黎.md",
+    "bytes": 1934,
+    "sha256": "4eb857e80f4396d22f9a72dace331cb9edc39149bbf20fbf9882c76592798fac"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/074_秦皇岛-山海关.md",
+    "bytes": 1897,
+    "sha256": "9e4a0654868da45f3a44ae712e08dc6c4c982fbce807634fe489f5918409a50c"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/075_怀柔-密云.md",
+    "bytes": 2274,
+    "sha256": "407f9796d68534162bc5e447da8d7e461b0a09b2010dd189ac561b5a2ef95c96"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/076_古北口.md",
+    "bytes": 2040,
+    "sha256": "ca678a2bb6f96e9e4cd2489b0c342c593cba9ef28df8744bde591c2ba3a2776b"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/077_兴隆.md",
+    "bytes": 1850,
+    "sha256": "0578ee0b6218e04571cf4a756d46f181197bceb730cd9261c34c11dd47f245e0"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/078_承德.md",
+    "bytes": 2060,
+    "sha256": "b00d80fadbf6840125bc60a5049fca5635224ea3cb2907e9822153c050a25a5b"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/079_平泉.md",
+    "bytes": 1944,
+    "sha256": "9385daf323d20f2470cba7a09499080b0d55ea713973b7e47e27b76695d22b4a"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/080_凌源-建平.md",
+    "bytes": 1846,
+    "sha256": "490746e540e962002fd1372b29b15dbff8b892bb59eae651950f8c3bba2e3e0f"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/081_辽宁朝阳.md",
+    "bytes": 1931,
+    "sha256": "94d709ac9f58d4f735b392740b18c2cb20b00da1fb36e122de6634379ed214df"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/082_北票.md",
+    "bytes": 1790,
+    "sha256": "ce935c33830d3ea8ce76d1891ae1825d554751927a5db73b2f6269f07e71f55a"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/083_阜新.md",
+    "bytes": 1842,
+    "sha256": "ac86764f2b95ff9dc865e3307965573680e600e6dad27c6b563cdc11a9c8fd95"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/084_沈阳.md",
+    "bytes": 2071,
+    "sha256": "a492c632ae60e8cc53cd93d126ae74e7de652e22d45dccc3eff8f1a9a0e90791"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/085_铁岭.md",
+    "bytes": 1737,
+    "sha256": "bf0717645e28da6ac787096d53e0322f03f0f2bd00743a2a1157f7fe7d33bb7b"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/086_四平.md",
+    "bytes": 1770,
+    "sha256": "e42b3ff9a6801f3f09694f093ac16152da34ddbfe4abc9a907c353c1e3fd3fea"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/087_长春.md",
+    "bytes": 2320,
+    "sha256": "9207fba17d003716bacc2d20bfe7be2bece1cbbfc70f3e22919638af8c174358"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/088_赤峰.md",
+    "bytes": 2063,
+    "sha256": "eb6a2db4a6970ac54b8f2a002e8ca4b1ab07b03bbb193a336906f19a6da77405"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/089_克什克腾-乌兰布统.md",
+    "bytes": 1894,
+    "sha256": "dcdb17b4fff1ae1d49e41b5e3df64de050962b80865af21a2aa7a24f911ccc70"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/090_通辽.md",
+    "bytes": 1956,
+    "sha256": "0f16f4d16f23741f145729ecb182bb76c98d788af67110b912aec91f6a04074f"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/091_科左后旗-库伦.md",
+    "bytes": 2040,
+    "sha256": "b9fa20de8ea3ae9479ab50e173bf417d86cc451c159b386dfb0d39f600a98bdb"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/092_葫芦岛-兴城.md",
+    "bytes": 1931,
+    "sha256": "6501b118d9dac0dde9354bfc4f1319858f5ee3814d1cba1334cc3fd105bc84b5"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/093_锦州-义县.md",
+    "bytes": 2004,
+    "sha256": "7fffdd3ad17e6b3927755466cfc1c3ce590b11def4bed4c8f261f5b131822bd1"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/094_盘锦.md",
+    "bytes": 1893,
+    "sha256": "35be0a4bbcebbf2191a00464d931a99b089339f4241ae0ebc2596e27b92238f0"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/095_营口-鲅鱼圈.md",
+    "bytes": 1943,
+    "sha256": "f39574b630c3ec889b05e57b00211eb05782493c84e359546ee3d35fd3fd7a56"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/096_大连.md",
+    "bytes": 2062,
+    "sha256": "bfdaefab29d9bc3b726fd382dcb79054555d5cbb11b114af397066be18be23ab"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/097_本溪.md",
+    "bytes": 1839,
+    "sha256": "2e947b29973715583d94f2b9308fb02d9c5a7cf39dbdaa10a50359a61902aee4"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/098_凤城.md",
+    "bytes": 1936,
+    "sha256": "311ab49581fd7100577c1dc7e4f1843431793baa7b5fd9c858be3fe6ad3bfe33"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/099_丹东.md",
+    "bytes": 1914,
+    "sha256": "8b9fb0fdccd6810fdf1e5dba431a3b54cd90303413c41d109f34955c753c10b7"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/100_十渡.md",
+    "bytes": 1880,
+    "sha256": "b65ae4b235f9b985bc4897b83148f2e89d46e86a77d7e899a183bb731bcc7f6e"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/101_涞源.md",
+    "bytes": 1778,
+    "sha256": "ca2aac38d881ce0d762c68e92ad879495bbaea714e9881b9675abd57ec3ccc70"
+  },
+  {
+    "path": "知识库产出/飞鸟目的地知识库/102_灵丘.md",
+    "bytes": 1857,
+    "sha256": "141de0bfec6834c4bb9b1e3b3ffa9ad0e45cc399801bd342c04fa2510752675a"
+  },
+  {
+    "path": "逐野理念原稿/01 好奇心、阅读与联结.md",
+    "bytes": 15185,
+    "sha256": "df8648c16c680bbc9ca1e6bc1c9f0f064be1841492211f592d8da2e6bfb77ed5"
+  },
+  {
+    "path": "逐野理念原稿/02 产品交互与旅行记忆.md",
+    "bytes": 22595,
+    "sha256": "b0eed431d16facc75ba60ed9a51322ee34b4faeae641700df0447c1285258474"
+  },
+  {
+    "path": "逐野理念原稿/03 计划书与回忆录.md",
+    "bytes": 16465,
+    "sha256": "db0f25d94ba0004944f19ce2b749d1714c7537f34bf0db3f757fc39410a44376"
+  },
+  {
+    "path": "逐野理念原稿/04 城市游乐场与漂流瓶.md",
+    "bytes": 15979,
+    "sha256": "bcd3710cf5fe6cd5c1a58745ba2bcb1cb5422cd5a6b294bd0f16f6b7e12c08ab"
+  },
+  {
+    "path": "逐野理念原稿/1.1旧稿-铁路组合分析.md",
+    "bytes": 3862,
+    "sha256": "61a827591994ec6ead6a4f900f9919c83f5756a78549caf6cea49ff49b5cf0de"
+  },
+  {
+    "path": "逐野理念原稿/1.4 产品设计理念素材-可触及的自由.md",
+    "bytes": 4269,
+    "sha256": "091b53242b081c1af53d678066c4b92afdea913e32a595835ab28535e42e99bb"
+  }
+]

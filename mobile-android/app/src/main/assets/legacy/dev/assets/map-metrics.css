@@ -1,0 +1,68 @@
+#metric-toggle{min-width:96px;color:var(--green);font-variant-numeric:tabular-nums}
+.train-map-filters{padding:16px 20px;border-bottom:1px solid var(--line)}
+.train-map-filters label{display:grid;gap:6px;margin-bottom:10px;font-size:12px}.train-map-filters select{width:100%}
+#metric-context{display:block;font-size:12px;color:var(--muted);margin:10px 0 0}
+.city-marker .city-metric{position:absolute;bottom:14px;left:0;font-size:12px;line-height:1.5;font-weight:600;color:var(--green);background:#fffdf8ed;padding:0 4px;border-radius:2px;white-space:nowrap}
+.city-marker.label-hidden>span,.city-marker.label-hidden>.city-metric{visibility:hidden}
+.city-marker:hover>span,.city-marker:hover>.city-metric,.city-marker:focus-visible>span,.city-marker:focus-visible>.city-metric{visibility:visible}
+.city-marker:hover,.city-marker:focus-visible{z-index:10}
+.city-marker .train-label{position:absolute;bottom:14px;left:0;display:grid;gap:5px;width:var(--label-width);padding:7px 9px;background:#fffdf8;color:var(--ink);border:1px solid #c6d1c7;border-radius:5px;box-shadow:0 3px 9px #22352f10;text-align:left;line-height:1.4;font-variant-numeric:tabular-nums;pointer-events:none}
+.city-marker .train-label span{background:none;padding:0;color:inherit}
+.city-marker .train-label-line{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.train-label-line>strong{font-size:15px;font-weight:600;color:var(--green);letter-spacing:-.015em}
+/* 价格由低到高：深 → 浅 */
+.train-label.price-low,.route-info-card .train-label.price-low{--price-shade:#123b2b}
+.train-label.price-mid,.route-info-card .train-label.price-mid{--price-shade:#2f6b4f}
+.train-label.price-high,.route-info-card .train-label.price-high{--price-shade:#6a9c82}
+.train-label[class*="price-"]{border-left:3px solid var(--price-shade)}
+.train-label[class*="price-"] .train-label-line>strong{color:var(--price-shade)}
+.train-label[class*="price-"] .seat-badge{color:var(--price-shade)}
+.city-marker .train-label .seat-badge{font-size:11px;color:var(--green);background:var(--wash,#e8eee4);border-radius:3px;padding:1px 5px;font-weight:400}
+.city-marker .train-label .train-clock{font-size:12px;color:var(--muted);letter-spacing:.015em}
+.city-marker.label-hidden>.train-label{visibility:hidden}
+.city-marker:hover>.train-label,.city-marker:focus-visible>.train-label{visibility:visible}
+.train-label-svg .city-value{font-variant-numeric:tabular-nums}
+.city-marker .train-label{left:var(--label-offset,0px)}
+.city-marker .train-label{bottom:var(--label-bottom,14px)}
+.city-marker .train-label{height:76px;gap:3px}
+.city-marker .train-label .card-city-name{font-size:11px;line-height:14px;font-weight:500;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.train-label-svg .card-city-name{font-size:11px;fill:#57665d}
+.label-leader{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:-1}
+.city-marker:hover,.city-marker:focus-visible{z-index:20!important}
+.schematic-city.label-hidden .svg-city-label{visibility:hidden}
+.schematic-city:hover .svg-city-label,.schematic-city:focus .svg-city-label{visibility:visible}
+.schematic-city:focus{outline:none}.schematic-city:focus>circle{stroke:#995024;stroke-width:3}
+.map-caption #map-metric-caption{display:block;margin-top:4px;font-size:11px;max-width:58ch}
+.price-legend{display:inline-flex;align-items:center;gap:5px;margin-left:8px;white-space:nowrap}
+.price-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-left:5px}
+.price-legend i.low{background:#123b2b}.price-legend i.mid{background:#2f6b4f}.price-legend i.high{background:#6a9c82}
+.train-detail{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}.train-detail h3{font-size:15px;margin:0}
+.train-detail-row{display:grid;gap:3px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}.train-detail-row strong{color:var(--green)}
+.map-caption{max-width:calc(100% - 220px)}
+/* 自动演示：全景时线路名贴在路径上，单线路时提示可点击进入手动浏览 */
+#route-name-layer{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.tour-route-name{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:12px;font-weight:600;letter-spacing:.01em;color:var(--route,#22352f);background:#fffdf8ee;border:1px solid var(--route,#22352f);border-radius:12px;padding:2px 10px;box-shadow:0 2px 6px #22352f1c}
+#tour-hint{position:absolute;top:18px;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;font-size:11px;color:#fffdf8;background:#22352fe0;border-radius:3px;padding:5px 12px;letter-spacing:.02em}
+body.tour-stopped #tour-hint,body.tour-stopped #route-name-layer{display:none}
+#route-card-leaders{position:absolute;inset:0;width:100%;height:100%;z-index:3;overflow:hidden;pointer-events:none}
+#route-card-leaders line{stroke:#718b7b;stroke-width:1.15;stroke-dasharray:4 4;opacity:.86}
+.route-info-card{position:absolute;z-index:4;width:var(--label-width);height:76px;pointer-events:auto;cursor:pointer;border-radius:5px}
+.route-info-card:hover .train-label,.route-info-card:focus-visible .train-label{border-color:#995024;box-shadow:0 4px 14px #22352f28}
+.route-info-card:focus-visible{outline:2px solid #995024;outline-offset:2px}
+.route-info-card .train-label{position:relative;inset:auto;display:grid;width:100%;height:76px;gap:3px;padding:7px 9px;background:#fffdf8;color:var(--ink);border:1px solid #c6d1c7;border-radius:5px;box-shadow:0 3px 9px #22352f18;line-height:1.4;font-variant-numeric:tabular-nums}
+.route-info-card .train-label span{background:none;padding:0;color:inherit}
+.route-info-card .train-label-line{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.route-info-card .seat-badge{font-size:11px;color:var(--green);background:var(--wash,#e8eee4);border-radius:3px;padding:1px 5px;font-weight:400}
+.route-info-card .train-clock{font-size:12px;color:var(--muted);letter-spacing:.015em}
+@media(max-width:760px){
+ .primary-controls{grid-template-columns:minmax(0,1fr) auto auto}
+ #metric-toggle{grid-column:2;grid-row:1;min-width:88px;font-size:12px}
+ .primary-controls>input{grid-column:1;grid-row:1;width:100%}
+ .primary-controls>select{grid-column:1;grid-row:2}
+ #mobile-view{grid-column:2;grid-row:2}
+ #more-filters{grid-column:3;grid-row:2}
+ .primary-controls>input{grid-column:1;min-width:0}
+ #metric-toggle{grid-column:2/4}
+ .map-caption{max-width:calc(100% - 28px)}
+ .city-marker .city-metric{font-size:11px}
+}

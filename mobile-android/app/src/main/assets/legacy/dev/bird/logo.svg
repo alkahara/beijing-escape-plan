@@ -1,0 +1,21 @@
+<svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg">
+      <!-- 飞鸟 -->
+      <g stroke="#655447" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M36 74 Q62 34 92 58 Q122 30 150 66" fill="none"/>
+        <path d="M150 66 Q162 46 174 58" fill="none"/>
+        <path d="M36 74 Q52 66 64 74" fill="none"/>
+      </g>
+      <circle cx="158" cy="62" r="3.2" fill="#655447"/>
+      <!-- 山 -->
+      <path d="M28 138 L62 106 L88 130 L116 98 L150 138 Z" fill="#88A87D" stroke="#655447" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M62 106 L72 116 L54 116 Z" fill="#FFFDF6"/>
+      <path d="M116 98 L126 109 L106 109 Z" fill="#FFFDF6"/>
+      <!-- 太阳 -->
+      <circle cx="240" cy="48" r="17" fill="#F2C75C" stroke="#655447" stroke-width="2.5"/>
+      <g stroke="#F2C75C" stroke-width="2.5" stroke-linecap="round">
+        <path d="M240 24 L240 18"/><path d="M240 78 L240 72"/>
+        <path d="M216 48 L210 48"/><path d="M270 48 L264 48"/>
+      </g>
+      <!-- 字 -->
+      <text x="178" y="140" font-family="'FZShuTi','STKaiti','KaiTi',cursive" font-size="50" fill="#2E2620" letter-spacing="6">飞鸟</text>
+    </svg>

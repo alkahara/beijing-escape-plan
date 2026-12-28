@@ -1,4 +1,5 @@
 plugins {
+    id("com.chaquo.python")
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -11,8 +12,9 @@ android {
         applicationId = "cn.zhuyetrip.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
+        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -22,6 +24,12 @@ android {
     testOptions.unitTests.isIncludeAndroidResources = true
     // The shared fixture goes into the APK. The API spec and notes stay in the repo.
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/public-assets"))
+    sourceSets["main"].assets.exclude("**/__pycache__/**", "**/*.pyc")
+}
+chaquopy {
+    defaultConfig {
+        version = "3.11"
+    }
 }
 kotlin { compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
 

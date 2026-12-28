@@ -1,4 +1,6 @@
 # 新窗口从这里继续
+最新方向先读《网页规划与手机随行分工.md》。用户实测手机地图难用，要求网页继续完善地图与行前规划、手机突出当日旅游。0.2网页迁移是中间实现，勿继续以整套网页塞入手机作为最终体验。完整旧版网页可运行 python scripts/run_web.py；默认仅监听本机8898，运行数据位于忽略提交的runtime目录。
+
 仓库 https://github.com/alkahara/beijing-escape-plan
 分支 feature/zhuye-android-v0.1
 工程 mobile-android

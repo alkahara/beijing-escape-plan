@@ -1,0 +1,24 @@
+/* Device-sized layout overrides, retaining all original content and controls. */
+html { -webkit-text-size-adjust: 100%; }
+body { overscroll-behavior-y: contain; }
+@media(max-width:600px) {
+  body { min-width: 0 !important; }
+  body > header { position: sticky; top:0; z-index:20; display:flex; flex-wrap:wrap; gap:4px; padding:8px 12px; }
+  body > header .brand { display:none; }
+  body > header nav { flex:1; display:flex; overflow:auto; gap:5px; }
+  body > header nav a { min-width:46px; justify-content:center; font-size:12px; }
+  body > header nav img { width:21px; height:21px; }
+  body > header #account { padding:8px; font-size:12px; }
+  main#app { padding:16px 12px 90px; }
+  h1 { font-size:27px; line-height:1.4; overflow-wrap:anywhere; }
+  .map-layout { display:flex; flex-direction:column; }
+  .map-frame { width:100%; min-height:62vh; height:62vh; }
+  .city-list { max-height:none; }
+  input, select, textarea { max-width:100%; font-size:16px; }
+  .row { flex-wrap:wrap; }
+  .row > input { min-width:0; }
+  dialog { max-width:94vw; max-height:85vh; overflow:auto; }
+  .agent-launch { right:12px; bottom:12px; }
+  .card { min-width:0; overflow-wrap:anywhere; }
+  .grid { grid-template-columns:1fr; }
+}

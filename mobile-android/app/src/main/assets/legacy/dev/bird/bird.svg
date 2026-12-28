@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="bird-corner" viewBox="0 0 60 40">
+    <path d="M8 26 Q20 10 32 22 Q44 10 54 24" fill="none" stroke="#655447" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M8 26 Q20 14 30 24" fill="none" stroke="#85B7D4" stroke-width="2" stroke-linecap="round"/>
+  </svg>
