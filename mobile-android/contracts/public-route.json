@@ -1,0 +1,50 @@
+{
+  "id": "tj-haihe-01",
+  "version": 1,
+  "cityId": "tianjin",
+  "title": "沿着海河，慢游天津",
+  "stops": [
+    {
+      "id": "wudadao",
+      "name": "五大道",
+      "category": "建筑",
+      "minutes": 90,
+      "intro": "沿着树荫散步，找一找小洋楼屋顶、窗框和院门的不同。"
+    },
+    {
+      "id": "jiefangqiao",
+      "name": "解放桥",
+      "category": "桥梁",
+      "minutes": 20,
+      "intro": "从岸边看钢梁交错的线条，试着把桥和倒影一起放进画面。"
+    },
+    {
+      "id": "haihe",
+      "name": "海河",
+      "category": "漫步",
+      "minutes": 45,
+      "intro": "顺着河岸慢慢走，选一处能望见两岸的地方，坐下来听听水声。"
+    },
+    {
+      "id": "yifeng",
+      "name": "意式风情区",
+      "category": "街区",
+      "minutes": 60,
+      "intro": "从广场拐进小街，看看露台和拱窗在墙面上投下的影子。"
+    },
+    {
+      "id": "guwenhua",
+      "name": "古文化街",
+      "category": "民俗",
+      "minutes": 60,
+      "intro": "逛逛街边的手艺铺，找一幅喜欢的杨柳青年画，看看画里的故事。"
+    },
+    {
+      "id": "tianjineye",
+      "name": "天津之眼",
+      "category": "观景",
+      "minutes": 30,
+      "intro": "在河岸找个角度，让摩天轮落在水面上，给今天的散步留张合影。"
+    }
+  ]
+}

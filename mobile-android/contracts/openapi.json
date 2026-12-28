@@ -1,0 +1,96 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "逐野公开路线",
+    "version": "1.0.0",
+    "description": "供 Android 与微信小程序浏览已发布的编辑路线。仅定义契约，服务地址待部署后配置。"
+  },
+  "paths": {
+    "/v1/public/routes/{routeId}": {
+      "get": {
+        "operationId": "getPublicRoute",
+        "summary": "读取一条公开路线的最新发布版本",
+        "description": "仅按公开路线编号查询，不接受账号、邀请码或私人计划编号。服务端仅投影已审核的公开字段。",
+        "security": [],
+        "parameters": [
+          {
+            "name": "routeId",
+            "in": "path",
+            "required": true,
+            "description": "编辑发布时分配的稳定编号",
+            "schema": { "$ref": "#/components/schemas/PublicId" },
+            "example": "tj-haihe-01"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "当前公开路线，地点按展示顺序排列",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PublicRoute" },
+                "examples": {
+                  "tianjin": {
+                    "summary": "天津海河散步样板",
+                    "externalValue": "./public-route.json"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "没有可展示的路线。编号不存在、未发布或已撤下时统一返回空响应，客户端引导浏览其他公开路线。"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PublicId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^[a-z0-9][a-z0-9_-]*$"
+      },
+      "PublicRoute": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "version", "cityId", "title", "stops"],
+        "properties": {
+          "id": { "$ref": "#/components/schemas/PublicId" },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "同一条路线每次发布新内容时递增"
+          },
+          "cityId": { "$ref": "#/components/schemas/PublicId" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "stops": {
+            "type": "array",
+            "minItems": 1,
+            "description": "同一条路线中每个地点编号只出现一次",
+            "items": { "$ref": "#/components/schemas/PublicStop" }
+          }
+        }
+      },
+      "PublicStop": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "category", "minutes", "intro"],
+        "properties": {
+          "id": { "$ref": "#/components/schemas/PublicId" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "category": { "type": "string", "minLength": 2, "maxLength": 2 },
+          "minutes": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "建议停留分钟数，不含交通、排队等时间"
+          },
+          "intro": { "type": "string", "minLength": 20, "maxLength": 36 }
+        }
+      }
+    }
+  }
+}
