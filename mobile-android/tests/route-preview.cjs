@@ -1,0 +1,12 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const context={window:{},esc:s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))};
+vm.createContext(context);vm.runInContext(fs.readFileSync('app/src/main/assets/legacy/dev/journey/route-preview.js','utf8'),context);
+const draw=context.window.ZhuyeRoutePreview.draw;
+assert.equal(draw({},[{name:'坐标未确认'}]),'');
+const known=[{name:'甲',longitude:117,latitude:39,minutes:60},{name:'乙',longitude:117.02,latitude:39.02,minutes:90,travelMinutes:12,distanceMeters:2400}];
+const result=draw({outbound:{destination:'天津站',longitude:117.01,latitude:39.01}},known);
+assert.ok(result.includes('天津站'));assert.ok(result.includes('preview-foot'));assert.ok(result.includes('2.4 km · 12 分钟'));
+assert.ok(!result.includes('NaN'));assert.ok(!result.includes('09:00'));
+assert.ok(!draw({},[{...known[0],name:'不同坐标系',coordinateSystem:'gcj02'},known[1]]).includes('不同坐标系'));
+assert.ok(draw({},[{...known[0],name:'<script>'}]).includes('&lt;script&gt;'));
+console.log('PASS: progressive footprints, station origin, measured segment labels, unknown positions omitted, coordinate system boundaries');

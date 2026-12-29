@@ -4,6 +4,7 @@ let records=[],active=null,view="home",saving=false;
 async function api(path,method="GET",data){const r=await fetch("/api/"+path,{method,headers:{"Content-Type":"application/json"},body:data?JSON.stringify(data):undefined});const body=await r.json();if(!r.ok)throw Error(body.error||"操作未完成");return body}
 function message(s){$("#message").textContent=s;$("#message").style.display="block";setTimeout(()=>$("#message").style.display="none",3500)}
 function button(s,a,cls=""){return '<button class="'+cls+'" data-action="'+a+'">'+esc(s)+'</button>'}
+function photoCredit(p){const source=/^https:\/\//.test(p.source||'')?'<a href="'+esc(p.source)+'" target="_blank" rel="noopener">原图</a>':'';const license=/^https:\/\//.test(p.licenseUrl||'')?'<a href="'+esc(p.licenseUrl)+'" target="_blank" rel="noopener">'+esc(p.rights)+'</a>':esc(p.rights);return '<details class="photo-credit"><summary>照片来源</summary><p>'+esc(p.author)+' · '+license+' '+source+'</p></details>'}
 function modal(html){$("#modal").innerHTML=html;$("#modal").showModal()}
 async function refresh(){records=(await api("records")).items.filter(r=>r.kind==="trip");active=records.find(r=>r.id===active?.id)||active}
 function stops(){return active?.data.stops||[]}
@@ -25,6 +26,7 @@ function normalize(data){
  const items=source.map(cleanStop);if(new Set(items.map(s=>s.id)).size!==items.length)throw Error("地点编号重复");
  const result={title:data.title,date:String(data.date||""),city:String(data.city||data.cities?.[0]||"").slice(0,100),budget:Math.max(0,Number(data.budget)||0),cities:Array.isArray(data.cities)?data.cities:[],stops:items,status:"draft",notes:[],expenses:[],version:1};
  for(const key of ["startAt","dayStarts","returnDeparture","returnArrival","returnDeadline","returnMaximum","budgetMaximum","allowTimeIncrease","allowBudgetIncrease","costs","endDate","reminders","checklist","preferences","outbound","returnTrain","lodging","returnBufferMinutes","returnTravelMinutes"])if(data[key]!==undefined)result[key]=structuredClone(data[key]);
+ if(Array.isArray(data.foodPreferences))result.foodPreferences=data.foodPreferences.filter(p=>p&&typeof p.name==='string').slice(0,100).map(p=>({placeId:String(p.placeId||'').slice(0,100),name:p.name.slice(0,100)}));
  return result;
 }
 async function create(data){const r=await api("records","POST",{kind:"trip",data:normalize(data)});await refresh();active=records.find(t=>t.id===r.id);view="edit";render()}
@@ -88,6 +90,7 @@ $("#import").addEventListener("change",async e=>{try{const file=e.target.files[0
 (async()=>{
  try{
   const me=await api("me");
+  if(new URLSearchParams(location.search).get('space')==='flip'&&window.ZhuyeFlip){await window.ZhuyeFlip.open();return}
   const launching=new URLSearchParams(location.search).has('launch');
   if(launching&&!me.user){location.replace('/dev/index.html?bird=1');return}
   if(new URLSearchParams(location.search).has('recommend')&&window.ZhuyePlanner){window.ZhuyePlanner.discovery();return}

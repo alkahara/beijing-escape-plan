@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>逐野</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="details.css">
   <link rel="stylesheet" href="/dev/assets/maplibre-gl.css">
   <script src="/dev/assets/maplibre-gl.js" defer></script>
   <script src="/dev/assets/provinces.js" defer></script>
@@ -16,7 +17,9 @@
   <script src="memories.js" defer></script>
   <script src="studio.js" defer></script>
   <script src="planner.js" defer></script>
+  <script src="route-preview.js" defer></script>
   <script src="handbook.js" defer></script>
+  <script src="place-content.js" defer></script>
   <script src="reminders.js" defer></script>
   <script src="edits.js" defer></script>
   <script src="reservations.js" defer></script>
@@ -28,11 +31,12 @@
   <script src="account.js" defer></script>
   <script src="weather.js" defer></script>
   <script src="observations.js" defer></script>
+  <script src="flip.js" defer></script>
   <script src="/dev/bird/android.js" defer></script>
 </head>
 <body>
   <header><a href="/dev/journey/index.html">逐野</a><nav>
-    <button data-action="home">旅行</button><button data-action="map">地图</button>
+    <button data-action="home">旅行</button><button data-action="map">地图</button><button data-flip="daily">心动翻牌</button>
     <button data-group-home>同行</button><button data-plan="discover">选城</button><a href="/#M1">发现</a><button data-memory="home">足迹</button><button data-account="open">个人中心</button>
   </nav></header>
   <main id="app"></main><dialog id="modal"></dialog><div id="message" role="status"></div>

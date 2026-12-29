@@ -14,7 +14,8 @@
   const daily=days.map(day=>'<h2>第 '+day+' 天</h2><div class="book-timeline">'+stops().filter(n=>(n.day||1)===day).map(n=>'<section><h3>'+esc(n.name)+(n.locked?' ♥':'')+'</h3><p>'+esc(n.startAt||n.computedStart||'')+' · '+n.minutes+' 分钟</p><p>'+esc(n.intro)+'</p><p>'+esc(n.transport||'交通')+' · '+(n.travelMinutes===undefined?'路程用时待确认':n.travelMinutes+' 分钟')+'</p></section>').join('')+'</div>');
   const costs='<h2>预算清单</h2>'+Object.entries(money).map(([key,label])=>'<div class="cost-line"><span>'+label+'</span><strong>'+((d.costs||{})[key]===null||(d.costs||{})[key]===undefined?'待填写':'¥'+esc(typeof d.costs[key]==='object'?d.costs[key].min+' — '+d.costs[key].max:d.costs[key]))+'</strong></div>').join('')+'<p>已记录支出 ¥'+(d.expenses||[]).reduce((total,n)=>total+n.amount,0).toFixed(2)+'</p>';
   const checklist='<h2>出发准备</h2>'+defaults(d).map(item=>'<div class="check-item"><label><input type="checkbox" data-book-check="'+esc(item.id)+'" '+(item.done?'checked':'')+'>'+esc(item.name)+'</label><button data-book-remove="'+esc(item.id)+'" aria-label="移除'+esc(item.name)+'">×</button></div>').join('')+'<form id="book-add-check"><label>添加准备项<input name="name" maxlength="100" required></label><button>添加</button></form>';
-  return [cover,overview,...daily,costs,checklist];
+  const food=(d.foodPreferences||[]).length?'<h2>想尝尝的味道</h2>'+d.foodPreferences.map(p=>'<section class="card"><h3>'+esc(p.name)+'</h3></section>').join(''):null;
+  return [cover,overview,...daily,...(food?[food]:[]),costs,checklist];
  }
  function renderBook(){
   if(!active)return false;
@@ -36,12 +37,7 @@
  function swipe(){let start=null;const el=$('#handbook-page');el?.addEventListener('pointerdown',e=>{if(e.target.closest('button,input,textarea,a,select,label'))return;start={x:e.clientX,y:e.clientY}});el?.addEventListener('pointerup',e=>{if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;if(Math.abs(dx)>70&&Math.abs(dy)<60){page+=dx<0?1:-1;flip=dx<0?'turn-next':'turn-previous';renderBook()}})}
  async function preview(){
   const result=await api('journey/evaluate','POST',{plan:active.data}),placed=result.stops.filter(n=>n.coordinateSystem!=='gcj02'&&Number.isFinite(n.longitude)&&Number.isFinite(n.latitude));
-  let art='';
-  if(placed.length){
-   const xs=placed.map(n=>n.longitude),ys=placed.map(n=>n.latitude),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
-   const xy=n=>[60+(n.longitude-minX)/(maxX-minX||1)*580,350-(n.latitude-minY)/(maxY-minY||1)*280];
-   art='<svg viewBox="0 0 700 420" class="route-preview" aria-label="旅行地点相对方位">'+placed.map((n,i)=>{const [x,y]=xy(n),prior=i?xy(placed[i-1]):null;return(prior?'<path class="footsteps" style="animation-delay:'+i*.6+'s" d="M'+prior.join(' ')+' L'+x+' '+y+'"/>':'')+'<circle cx="'+x+'" cy="'+y+'" r="7"/><text x="'+x+'" y="'+(y-14)+'" text-anchor="middle">'+esc(n.name)+'</text>'}).join('')+'</svg>';
-  }
+  const art=window.ZhuyeRoutePreview.draw(active.data,result.stops);
   modal('<h2>这一程，将会遇见</h2><div class="preview-nodes">'+result.stops.map((n,i)=>'<section class="card" style="animation-delay:'+i*.25+'s"><h3>'+esc(n.name)+'</h3><p>'+esc(n.computedStart||'')+(n.computedEnd?' — '+esc(n.computedEnd):' · '+n.minutes+' 分钟')+'</p></section>').join('')+'</div>'+art+result.stops.map(n=>'<p>'+esc(n.name)+' · '+(n.travelMinutes===undefined?'路程用时待确认':n.travelMinutes+' 分钟')+'</p>').join('')+'<button data-close>查看手册</button>');
  }
  window.renderAdditional=kind=>kind==='day'?renderBook():previous?.(kind);

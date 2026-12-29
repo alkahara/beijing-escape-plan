@@ -46,6 +46,11 @@ def seeds():
             result.append({'id':identity,'city':city['name'],'name':name,'kind':kind,'summary':summary,
                           'tags':city.get('tags',[]),'photos':[],'longitude':None,'latitude':None,'price':None,'priceOff':None,
                           'booking':'','hours':{},'sources':references,'checkedAt':'','verification':'historical','revision':0})
+    photographs=json.loads((ROOT/'data/curated-photos.json').read_text(encoding='utf-8'))
+    for item in result:
+        item['photos']=[{'url':p['url'],'rights':p['license'],'author':p['author'],
+                         'licenseUrl':p['licenseUrl'],'source':p['source'],'description':''}
+                        for p in photographs if p['city']==item['city'] and p['name']==item['name']]
     return result
 
 def initialize(con):
@@ -93,9 +98,15 @@ def validate(body):
         raise ValueError('图片格式不正确')
     result['photos'] = []
     for photo in photos:
-        if not isinstance(photo,dict) or urlparse(str(photo.get('url',''))).scheme!='https' or not str(photo.get('rights','')).strip():
+        local=isinstance(photo,dict) and re.fullmatch(r'/dev/assets/curated-photos/[a-z0-9-]+\.jpg',str(photo.get('url','')))
+        if not isinstance(photo,dict) or (not local and urlparse(str(photo.get('url',''))).scheme!='https') or not str(photo.get('rights','')).strip():
             raise ValueError('图片须填写 HTTPS 地址及使用授权')
-        result['photos'].append({'url':photo['url'][:2000],'rights':str(photo['rights'])[:300]})
+        result['photos'].append({'url':photo['url'][:2000],'rights':str(photo['rights'])[:300],'description':str(photo.get('description',''))[:80]})
+        for key in ('author','licenseUrl','source'):
+            value=str(photo.get(key,''))[:2000]
+            if key!='author' and value and urlparse(value).scheme!='https':
+                raise ValueError('图片来源和许可须使用 HTTPS 链接')
+            result['photos'][-1][key]=value
     from journey_rules import amount
     result['price'] = amount(body.get('price'))
     result['priceOff'] = amount(body.get('priceOff'))

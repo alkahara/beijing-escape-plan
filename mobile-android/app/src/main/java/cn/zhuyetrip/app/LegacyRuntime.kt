@@ -8,9 +8,9 @@ object LegacyRuntime {
     @Synchronized fun start(context: Context): String {
         val root = File(context.filesDir, "legacy-web")
         val stamp = File(root, ".assets-version")
-        if (!stamp.exists() || stamp.readText() != "0.4.0") {
+        if (!stamp.exists() || stamp.readText() != "0.5.0") {
             copyAssets(context, "legacy", root)
-            stamp.writeText("0.4.0")
+            stamp.writeText("0.5.0")
         }
         val route = File(context.filesDir, "public-route.json")
         context.assets.open("public-route.json").use { input -> route.outputStream().use { input.copyTo(it) } }

@@ -266,7 +266,7 @@ class WebActivity : ComponentActivity() {
                 3->permissions.launch(arrayOf(Manifest.permission.CAMERA,Manifest.permission.RECORD_AUDIO))
                 4->serviceDialog()
                 5->{getPreferences(MODE_PRIVATE).edit().remove("remote-service").apply();base=local;navigate("/#M1")}
-                6->AlertDialog.Builder(this).setMessage("0.4.0 · 旅行规划、随行手册、地图相册与同行协商。\n\n默认运行本机独立服务，账号和记录在本机。跨设备同行须连接同一共同服务。语言模型与道路查询需在服务端配置。铁路车次为历史参考，底图瓦片需要联网。\n\n卸载或清除数据会删除记录。").setPositiveButton("知道了",null).show()
+                6->AlertDialog.Builder(this).setMessage("0.5.0 · 旅行规划、随行手册、地图相册与同行协商。\n\n默认运行本机独立服务，账号和记录在本机。跨设备同行须连接同一共同服务。语言模型与道路查询需在服务端配置。铁路车次为历史参考，底图瓦片需要联网。\n\n卸载或清除数据会删除记录。").setPositiveButton("知道了",null).show()
                 7->{
                     if(base!=local)toast("共同服务的审核权限由该服务管理员提供")
                     else {

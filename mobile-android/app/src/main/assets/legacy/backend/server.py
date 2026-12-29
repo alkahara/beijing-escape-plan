@@ -253,6 +253,9 @@ class Handler(BaseHTTPRequestHandler):
             self.respond({'error': '服务器处理失败，请稍后重试。'}, 500)
 
     def api(self, con, method, path, data, query):
+        if path == '/api/journey/photo-cards':
+            from photo_cards import handle
+            return handle(self, con, method, data)
         if path.startswith('/api/account/'):
             from account_api import handle
             return handle(self, con, method, path, data)

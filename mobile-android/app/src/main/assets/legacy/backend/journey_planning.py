@@ -1,6 +1,7 @@
 """Rule-based discovery over all archived destinations, with explicit unknowns."""
 from datetime import datetime
 from journey_rules import amount
+from knowledge import seeds
 
 def recommend(data,catalog,tools):
     start=datetime.fromisoformat(str(data.get('startDate','')))
@@ -20,6 +21,10 @@ def recommend(data,catalog,tools):
     if not isinstance(allowances,dict):
         raise ValueError('费用格式不正确')
     costs={k:amount(allowances.get(k)) for k in ('lodging','local','tickets','gifts','food','entertainment')}
+    covers={}
+    for place in seeds():
+        if place.get('photos') and place['city'] not in covers:
+            covers[place['city']]=place['photos'][:1]
     candidates,nearest=[],[]
     for city in catalog['entries']:
         trains=tools.query_trains(city['name']).get('plans',[])
@@ -33,7 +38,7 @@ def recommend(data,catalog,tools):
         if outbound is None:unknown.append('outbound')
         if inbound is None:unknown.append('returnTrain')
         matches=[tag for tag in tags if tag in city.get('tags',[]) or tag in city.get('sights','') or tag in city.get('reason','')]
-        entry={'city':city['name'],'description':city.get('reason',''),'tags':city.get('tags',[]),'photos':[],
+        entry={'city':city['name'],'description':city.get('reason',''),'tags':city.get('tags',[]),'photos':covers.get(city['name'],[]),
                'matchedTags':matches,'score':len(matches),'knownCost':known,'unknownCosts':unknown,
                'overBudget':round(max(0,known-limit),2),'requiresRelaxation':known>limit,'verification':'historical',
                'sourceDate':'2026-11-22','hasRoundTrip':bool(out and back),'timeVerified':False}
