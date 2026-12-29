@@ -1,5 +1,11 @@
 /* Android-only device adapters. Original web application remains unchanged. */
 (() => {
+  if (document.querySelector("header nav") && !location.pathname.includes("/journey/")) {
+    const a = document.createElement("a");
+    a.href = "/dev/journey/index.html";
+    a.textContent = "随行";
+    document.querySelector("header nav").append(a);
+  }
   if (!window.ZhuyeAndroid) return;
   window.print = () => ZhuyeAndroid.printPage();
   async function saveLink(link) {

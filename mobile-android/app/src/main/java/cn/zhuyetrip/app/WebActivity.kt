@@ -90,7 +90,7 @@ class WebActivity : ComponentActivity() {
             bar.addView(Button(this).apply { text = label; textSize = 12f; minimumWidth = 0; setOnClickListener { onClick() } },
                 LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 44.dp()))
         }
-        button("目的地") { navigate("/#M1") }
+        button("旅行") { navigate("/dev/journey/index.html") }
         button("铁路图") { navigate("/v2/beijing_real_rail_map_v2.html") }
         button("更多") { menu() }
         root.addView(bar)
@@ -202,7 +202,7 @@ class WebActivity : ComponentActivity() {
                     base=getPreferences(MODE_PRIVATE).getString("remote-service",null) ?: local
                     status.text="逐野"
                     val saved=savedInstanceState?.getString("webUrl")
-                    web.loadUrl(if(saved!=null && saved.startsWith(base+"/")) saved else "$base/#M1")
+                    web.loadUrl(if(saved!=null && saved.startsWith(base+"/")) saved else "$base/dev/journey/index.html")
                 }
             }.onFailure { error ->
                 android.util.Log.e("Zhuye","Local service failed",error)

@@ -1,6 +1,7 @@
 /* Device-sized layout overrides, retaining all original content and controls. */
 html { -webkit-text-size-adjust: 100%; }
 body { overscroll-behavior-y: contain; }
+.lead, .eyebrow { display:none; }
 @media(max-width:600px) {
   body { min-width: 0 !important; }
   body > header { position: sticky; top:0; z-index:20; display:flex; flex-wrap:wrap; gap:4px; padding:8px 12px; }
