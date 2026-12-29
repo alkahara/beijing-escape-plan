@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const context={window:{},document:{addEventListener(){}},refresh:async()=>{},records:[],Date,Number,JSON,structuredClone};
+vm.runInNewContext(fs.readFileSync('app/src/main/assets/legacy/dev/journey/reminders.js','utf8'),context);
+const build=context.window.ZhuyeReminders.build,now=Date.parse('2027-01-01T10:00:00'),trip={id:'a'.repeat(32),data:{title:'天津',status:'travelling',returnDeparture:'2027-01-02T18:00:00',reminders:{mode:'normal'}}};
+const evaluation={stops:[{id:'one',name:'海河',state:'arrived',arrivedAt:'2027-01-02T11:00:00',minutes:60},{id:'two',name:'博物馆',state:'pending',reserved:true,startAt:'2027-01-02T15:00:00',travelMinutes:30}]};
+let result=build(trip,evaluation,now);assert.equal(result.length,3);assert.equal(result.find(e=>e.id.endsWith('node:one')).at,Date.parse('2027-01-02T11:45:00'));
+for(const state of ['paused','finished','draft'])assert.equal(build({...trip,data:{...trip.data,status:state}},evaluation,now).length,0);
+assert.equal(build({...trip,data:{...trip.data,reminders:{mode:'quiet'}}},evaluation,now).length,0);
+result=build({...trip,data:{...trip.data,reminders:{mode:'important'}}},evaluation,now);assert.equal(result.length,2);assert.ok(!result.some(e=>e.id.includes('node:')));
+const other=build({...trip,id:'b'.repeat(32)},evaluation,now);assert.ok(other.every(e=>e.tripId==='b'.repeat(32)));
+assert.equal(build(trip,evaluation,Date.parse('2027-02-01')).length,0);
+console.log('PASS: independent trip reminders, default 15 minutes, important mode, quiet/pause cancellation, no overdue notifications');

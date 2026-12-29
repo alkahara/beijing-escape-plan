@@ -10,9 +10,9 @@ TOOL_SPECS = [
 ]
 
 
-def complete(message, history, evidence, tools, max_rounds=4, image=None):
+def complete(message, history, evidence, tools, max_rounds=4, image=None, model_override=None):
     base = os.environ.get('BIRD_MODEL_BASE_URL', 'https://api.openai.com/v1').rstrip('/')
-    model = os.environ.get('BIRD_MODEL', 'deepseek-flash')
+    model = model_override or os.environ.get('BIRD_MODEL', 'deepseek-flash')
     system = ('你是逐野的飞鸟旅行助手。尊重预算、返程底线、好奇心和留白。你能调用目的地和车次查询工具。'
               '只有工具返回的数据可以作为已知事实。所有车次均为2026年11月静态参考，不能验证当前班次和余票。'
               '不能编造接驳、住宿报价、开放时间和用户未经历的事情。引用本地资料时说明城市和资料类型。'

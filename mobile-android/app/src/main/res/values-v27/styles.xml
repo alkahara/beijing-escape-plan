@@ -1,0 +1,6 @@
+<resources>
+    <style name="ZhuyeTheme" parent="ZhuyeBaseTheme">
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:navigationBarColor">#FAF6E9</item>
+    </style>
+</resources>

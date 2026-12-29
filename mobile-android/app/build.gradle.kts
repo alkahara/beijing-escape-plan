@@ -12,8 +12,8 @@ android {
         applicationId = "cn.zhuyetrip.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
     compileOptions {
@@ -25,6 +25,7 @@ android {
     // The shared fixture goes into the APK. The API spec and notes stay in the repo.
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/public-assets"))
     sourceSets["main"].assets.exclude("**/__pycache__/**", "**/*.pyc")
+    sourceSets["main"].assets.exclude("**/.env*", "**/*.jks", "**/*.keystore", "**/local-review-key.txt")
 }
 chaquopy {
     defaultConfig {

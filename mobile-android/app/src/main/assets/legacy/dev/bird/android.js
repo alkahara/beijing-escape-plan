@@ -1,5 +1,7 @@
 /* Android-only device adapters. Original web application remains unchanged. */
 (() => {
+  if (window.__zhuyeAdaptersLoaded) return;
+  window.__zhuyeAdaptersLoaded = true;
   if (document.querySelector("header nav") && !location.pathname.includes("/journey/")) {
     const a = document.createElement("a");
     a.href = "/dev/journey/index.html";

@@ -9,11 +9,28 @@ async function refresh(){records=(await api("records")).items.filter(r=>r.kind==
 function stops(){return active?.data.stops||[]}
 function current(){return stops().find(s=>!["done","skipped"].includes(s.state))}
 async function save(data){if(saving)throw Error("正在保存");saving=true;try{await api("records/"+active.id,"PATCH",{data});active.data=data;await refresh()}finally{saving=false}render()}
-function cleanStop(s,i){if(!s||typeof s.name!=="string"||!s.name.trim())throw Error("地点名称不能为空");return{id:s.id||crypto.randomUUID(),name:s.name.slice(0,100),minutes:Math.max(5,Math.min(1440,Number(s.minutes)||60)),intro:String(s.intro||"").slice(0,3000),locked:!!s.locked,reserved:!!s.reserved,appointment:String(s.appointment||""),state:"pending",order:i}}
-function normalize(data){if(!data||typeof data.title!=="string"||data.title.length>200)throw Error("计划文件格式不正确");const source=data.stops||data.nodes||((data.cities||[]).map(name=>({name})));if(!Array.isArray(source)||source.length>100||!source.length)throw Error("计划需要1至100个地点");const items=source.map(cleanStop);if(new Set(items.map(s=>s.id)).size!==items.length)throw Error("地点编号重复");return{title:data.title,date:String(data.date||""),budget:Math.max(0,Number(data.budget)||0),cities:Array.isArray(data.cities)?data.cities:[],stops:items,status:"draft",notes:[],expenses:[],version:1}}
+function cleanStop(s,i){
+ if(!s||typeof s.name!=="string"||!s.name.trim())throw Error("地点名称不能为空");
+ const result={id:s.id||crypto.randomUUID(),name:s.name.trim().slice(0,100),minutes:Math.max(5,Math.min(1440,Number(s.minutes)||60)),intro:String(s.intro||"").slice(0,3000),locked:!!s.locked,reserved:!!s.reserved,appointment:String(s.appointment||""),state:"pending",order:i};
+ for(const key of ["placeId","startAt","windowStart","windowEnd","transport","experience","coordinateSystem","routeSource"])if(typeof s[key]==="string")result[key]=s[key].slice(0,200);
+ if(Number.isInteger(s.day)&&s.day>0&&s.day<=30)result.day=s.day;
+ if(Array.isArray(s.sources))result.sources=s.sources.filter(r=>typeof r.title==='string'&&typeof r.url==='string'&&/^https?:\/\//.test(r.url)).slice(0,20).map(r=>({title:r.title.slice(0,200),url:r.url.slice(0,2000)}));
+ for(const [key,min,max] of [["travelMinutes",0,10080],["latitude",-90,90],["longitude",-180,180],["distanceMeters",0,10000000],["routeRetrievedAt",0,10000000000000]])if(s[key]!==null&&s[key]!==""&&s[key]!==undefined){const value=Number(s[key]);if(!Number.isFinite(value)||value<min||value>max)throw Error("地点信息不正确");result[key]=value}
+ return result;
+}
+function normalize(data){
+ if(!data||typeof data.title!=="string"||data.title.length>200)throw Error("计划文件格式不正确");
+ const source=data.stops||data.nodes||((data.cities||[]).map(name=>({name})));
+ if(!Array.isArray(source)||source.length>100||!source.length)throw Error("计划需要1至100个地点");
+ const items=source.map(cleanStop);if(new Set(items.map(s=>s.id)).size!==items.length)throw Error("地点编号重复");
+ const result={title:data.title,date:String(data.date||""),city:String(data.city||data.cities?.[0]||"").slice(0,100),budget:Math.max(0,Number(data.budget)||0),cities:Array.isArray(data.cities)?data.cities:[],stops:items,status:"draft",notes:[],expenses:[],version:1};
+ for(const key of ["startAt","dayStarts","returnDeparture","returnArrival","returnDeadline","returnMaximum","budgetMaximum","allowTimeIncrease","allowBudgetIncrease","costs","endDate","reminders","checklist","preferences","outbound","returnTrain","lodging","returnBufferMinutes","returnTravelMinutes"])if(data[key]!==undefined)result[key]=structuredClone(data[key]);
+ return result;
+}
 async function create(data){const r=await api("records","POST",{kind:"trip",data:normalize(data)});await refresh();active=records.find(t=>t.id===r.id);view="edit";render()}
 function render(){
 const app=$("#app");
+if(window.renderAdditional?.(view))return;
 if(view==="map"){app.innerHTML='<iframe class="map" title="铁路地图" src="/v2/beijing_real_rail_map_v2.html"></iframe>';return}
 if(view==="home"){app.innerHTML='<h1>我的旅行</h1><div class="actions">'+button("创建旅行","new","primary")+button("导入计划","import")+'</div><section class="books">'+records.map(t=>'<button class="book" data-id="'+esc(t.id)+'"><strong>'+esc(t.data.title)+'</strong>'+esc(t.data.date)+'<p>'+esc(({draft:"草稿",ready:"已定稿",travelling:"旅行中",paused:"已暂停",finished:"已完成"})[t.data.status]||"草稿")+'</p></button>').join("")+'</section>';return}
 if(!active){view="home";return render()}
@@ -26,10 +43,10 @@ app.innerHTML='<h1>'+esc(d.title)+'</h1><div class="actions">'+button("行程","
 async function action(a){
 if(a==="home"||a==="map"||a==="edit"){view=a;render();return}
 if(a==="import"){$("#import").click();return}
-if(a==="new"){modal('<h2>新的旅行</h2><form id="new"><label>旅行名称<input name="title" required maxlength="100"></label><label>第一个地点<input name="name" required maxlength="100"></label><button class="primary">创建</button></form>');return}
+if(a==="new"){modal('<h2>新的旅行</h2><form id="new"><label>旅行名称<input name="title" required maxlength="100"></label><label>目的地城市<input name="city" required maxlength="100"></label><label>第一个地点<input name="name" required maxlength="100"></label><button class="primary">创建</button></form>');return}
 if(!active)return;
 let d=structuredClone(active.data),node=d.stops?.find(s=>!["done","skipped"].includes(s.state));
-if(a==="export"){const data={title:d.title,date:d.date,budget:d.budget,cities:d.cities,stops:stops().map(({id,name,minutes,intro,locked,reserved,appointment})=>({id,name,minutes,intro,locked,reserved,appointment}))};const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));link.download=d.title+".json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);return}
+if(a==="export"){const data=normalize(d);delete data.notes;delete data.expenses;const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));link.download=d.title+".json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);return}
 if(a==="print"){window.print();return}
 if(a==="save"||a==="final"){d.date=$("#date").value;d.budget=Number($("#budget").value);if(!d.date||!Number.isFinite(d.budget)||d.budget<0)throw Error("请填写日期与预算");if(!d.stops.length)throw Error("请先添加地点");if(a==="final"){d.status="ready";d.version=(d.version||0)+1;view="day"}await save(d);message(a==="final"?"已定稿":"已保存");return}
 if(a==="add"){editStop();return}
@@ -48,16 +65,41 @@ if(a==="skip"){if((node.locked||node.reserved)&&!confirm("跳过"+node.name+"？
 if(a==="stay"){modal('<h2>多留一会儿</h2><form id="stay"><label>增加时长<select name="minutes"><option>15</option><option selected>30</option><option>60</option></select></label><div id="impact"></div><button class="primary">预览影响</button></form>');return}
 await save(d);
 }
-function editStop(index){const s=index===undefined?{}:stops()[index];modal('<h2>'+esc(s.name||"添加地点")+'</h2><form id="stop" data-index="'+(index??"")+'"><label>地点<input name="name" value="'+esc(s.name)+'" required maxlength="100"></label><label>停留分钟<input name="minutes" type="number" min="5" max="1440" value="'+(s.minutes||60)+'" required></label><label>讲解<textarea name="intro" maxlength="3000">'+esc(s.intro)+'</textarea></label><label><input name="locked" type="checkbox" '+(s.locked?"checked":"")+'>必去</label><label><input name="reserved" type="checkbox" '+(s.reserved?"checked":"")+'>已预约</label><button class="primary">保存</button></form>')}
+function editStop(index){
+ const s=index===undefined?{}:stops()[index];
+ modal('<h2>'+esc(s.name||"添加地点")+'</h2><form id="stop" data-index="'+(index??"")+'"><label>地点<input name="name" value="'+esc(s.name)+'" required maxlength="100"></label><label>停留分钟<input name="minutes" type="number" min="5" max="1440" value="'+(s.minutes||60)+'" required></label><label>到此交通分钟<input name="travelMinutes" type="number" min="0" max="10080" value="'+esc(s.travelMinutes)+'"></label><label>交通方式<input name="transport" maxlength="100" value="'+esc(s.transport)+'"></label><label>预约到达时间<input name="startAt" type="datetime-local" value="'+esc(s.startAt)+'"></label><label>体验开始时间<input name="windowStart" type="datetime-local" value="'+esc(s.windowStart)+'"></label><label>体验结束时间<input name="windowEnd" type="datetime-local" value="'+esc(s.windowEnd)+'"></label><label>讲解<textarea name="intro" maxlength="3000">'+esc(s.intro)+'</textarea></label><label><input name="locked" type="checkbox" '+(s.locked?'checked':'')+'>必去</label><label><input name="reserved" type="checkbox" '+(s.reserved?'checked':'')+'>已预约</label><div class="actions"><button class="primary">保存</button><button type="button" data-close>取消</button></div></form>');
+}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;Promise.resolve().then(async()=>{if(b.dataset.action)return action(b.dataset.action);if(b.dataset.id){active=records.find(r=>r.id===b.dataset.id);if(!active.data.stops){active.data=normalize(active.data);await save(active.data)}view=["ready","travelling","paused"].includes(active.data.status)?"day":active.data.status==="finished"?"review":"edit";render()}if(b.dataset.edit!==undefined)editStop(Number(b.dataset.edit));if(b.dataset.move!==undefined){const i=Number(b.dataset.move);if(i>0){const d=structuredClone(active.data);[d.stops[i-1],d.stops[i]]=[d.stops[i],d.stops[i-1]];await save(d)}}}).catch(e=>message(e.message))});
 document.addEventListener("submit",async e=>{if(e.target.tagName!=="FORM")return;e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));try{
-if(f.id==="new"){await create({title:v.title,stops:[{name:v.name}]});$("#modal").close();return}
+if(f.id==="new"){await create({title:v.title,city:v.city,cities:[v.city],stops:[{name:v.name}]});$("#modal").close();return}
 const d=structuredClone(active.data);
 if(f.id==="stop"){const i=f.dataset.index;const s=cleanStop({...v,locked:!!f.locked.checked,reserved:!!f.reserved.checked},i===""?d.stops.length:Number(i));if(i==="")d.stops.push(s);else d.stops[Number(i)]={...d.stops[Number(i)],...s,id:d.stops[Number(i)].id,state:d.stops[Number(i)].state}}
 if(f.id==="expense"){const amount=Number(v.amount);if(!Number.isFinite(amount)||amount<=0)throw Error("金额不正确");d.expenses=[...(d.expenses||[]),{amount,category:v.category,at:new Date().toISOString()}]}
-if(f.id==="note"){let image="";const file=f.image.files[0];if(file){const bitmap=await createImageBitmap(file);const canvas=document.createElement("canvas");const scale=Math.min(1,1200/Math.max(bitmap.width,bitmap.height));canvas.width=bitmap.width*scale;canvas.height=bitmap.height*scale;canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);image=canvas.toDataURL("image/jpeg",.65);bitmap.close()}if(!v.text.trim()&&!image)throw Error("请填写随笔或选择照片");d.notes=[...(d.notes||[]),{id:crypto.randomUUID(),stopId:v.stopId,text:v.text,image,at:new Date().toISOString()}]}
+if(f.id==="note"){
+ let image="";const file=f.image.files[0];
+ if(file){const bitmap=await createImageBitmap(file),canvas=document.createElement("canvas"),scale=Math.min(1,1200/Math.max(bitmap.width,bitmap.height));canvas.width=bitmap.width*scale;canvas.height=bitmap.height*scale;canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);const stored=await api('media','POST',{image:canvas.toDataURL("image/jpeg",.65)});image=stored.url;bitmap.close()}
+ if(!v.text.trim()&&!image)throw Error("请填写随笔或选择照片");
+ d.notes=[...(d.notes||[]),{id:crypto.randomUUID(),stopId:v.stopId,text:v.text,image,at:new Date().toISOString()}];
+}
 if(f.id==="stay"){const n=Number(v.minutes),index=d.stops.findIndex(s=>!["done","skipped"].includes(s.state));const affected=d.stops.slice(index+1);if(!confirm("增加"+n+"分钟\n"+(affected.length?affected.map(s=>s.name+(s.reserved?" · 已预约":"")).join("\n"):"没有后续地点")+"\n交通及返程时间尚未核验，确认调整？"))return;d.stops[index].minutes+=n;d.changes=[...(d.changes||[]),{stopId:d.stops[index].id,minutes:n,at:new Date().toISOString()}]}
 await save(d);$("#modal").close();
 }catch(err){message(err.message)}});
 $("#import").addEventListener("change",async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>1_000_000)throw Error("文件过大");await create(JSON.parse(await file.text()))}catch(err){message(err.message)}finally{e.target.value=""}});
-(async()=>{try{const me=await api("me");if(!me.user){$("#app").innerHTML='<h1>我的旅行</h1><a href="/#A3">登录</a>';return}await refresh();render()}catch(e){message(e.message)}})();
+(async()=>{
+ try{
+  const me=await api("me");
+  const launching=new URLSearchParams(location.search).has('launch');
+  if(launching&&!me.user){location.replace('/dev/index.html?bird=1');return}
+  if(new URLSearchParams(location.search).has('recommend')&&window.ZhuyePlanner){window.ZhuyePlanner.discovery();return}
+  const cityParam=new URLSearchParams(location.search).get('city');
+  if(cityParam&&window.ZhuyePlanner){await window.ZhuyePlanner.open(cityParam);return}
+  if(!me.user){sessionStorage.setItem('bird-return-url',location.pathname+location.search);$("#app").innerHTML='<h1>我的旅行</h1><a href="/#A3">登录</a>';return}
+  await refresh();
+  const params=new URLSearchParams(location.search),id=params.get('trip');
+  if(launching){const ongoing=records.filter(t=>t.data.status==='travelling').sort((a,b)=>b.updated-a.updated);if(ongoing.length){active=ongoing[0];view='day'}else{location.replace('/dev/index.html?bird=1');return}}
+  if(id){active=records.find(t=>t.id===id)||null;if(active)view=['ready','travelling','paused'].includes(active.data.status)?'day':active.data.status==='finished'?'review':'edit'}
+  if(params.get('space')==='footprints'&&window.ZhuyeMemories){await window.ZhuyeMemories.open();return}
+  if(params.get('space')==='account'&&window.ZhuyeAccount){await window.ZhuyeAccount.open();return}
+  render();
+ }catch(e){message(e.message)}
+})();

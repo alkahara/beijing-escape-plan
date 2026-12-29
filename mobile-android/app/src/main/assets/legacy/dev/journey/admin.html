@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>逐野资料管理</title><link rel="stylesheet" href="style.css"><script src="admin.js" defer></script></head>
+<body><header><a href="index.html">逐野</a><a href="/#A3">账号</a></header><main>
+<h1>资料管理</h1><form id="access"><label>管理员密钥<input type="password" name="key" required autocomplete="off"></label><button class="primary">打开资料库</button></form>
+<p id="status" role="status"></p><section id="workspace" hidden><div class="row"><label>城市<select id="city"></select></label><label>搜索<input id="search" type="search"></label><button id="add">添加资料</button></div><div class="workspace"><section id="items"></section><section id="editor"></section></div></section>
+</main></body></html>

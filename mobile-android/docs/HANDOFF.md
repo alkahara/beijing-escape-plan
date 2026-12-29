@@ -1,4 +1,24 @@
-# 新窗口从这里继续
+# 当前继续入口 · 0.4
+
+先读 [0.4实施记录.md](0.4实施记录.md)，该文档取代下方 0.1 历史状态。用户要求持续实现 226 题需求、暂时不要提问、产品页面不要解释性小字。网页负责地图和规划，手机突出当日随行。尚未完成全部需求，不得声称全量交付。
+
+当前分支 `feature/zhuye-android-v0.1`。版本 `0.4.0` / versionCode `4`，安装包 `dist/Zhuye-0.4.0.apk`。签名继续使用原 `secrets/zhuye-internal-v1.jks`，不要删除或重建。安装包、数据库、私人照片、密钥与日志均不提交。
+
+0.4 新增共享规划、草稿恢复和委托单、约束预览、分日手册、系统提醒、2–4 人协作、地图相册和私人书、拼图/授权文案/系统分享、选章分享游记、个人中心、知识后台及地图服务适配。原 35 页面、102 城、918 条历史铁路数据仍保留。实现与边界见最新实施记录。
+
+网页版运行 `python scripts/run_web.py`，地址 `http://127.0.0.1:8898`。工程 `.env.local` 可设置服务端 `BIRD_` 配置；严禁把它打入 APK 或提交。个人数据与管理员密钥在忽略提交的 `runtime` 下。
+
+Python 验证：`python -m unittest discover -s tests -p 'test_*.py'`；资料回归 `python scripts/test_legacy.py`；提醒规则 `node tests/reminders.cjs`。浏览器用 `scripts/test_legacy_browser.py` 运行 account、collaboration、planner、journey、memories、stories 及 legacy/mobile-web 测试。
+
+Android 用 Android Studio 的 JDK 21 和现有 SDK。Windows 先核对 `subst`，`Z:` 映射工程后运行 `:app:testDebugUnitTest :app:lintDebug`，再执行 `scripts/package.ps1`。没有设备连接时不得标记真机通过。
+
+后续重点：七城 140 项真实照片和票务核验、最新翻牌规则、严格时间匹配与体验时段编排、完整脚印预演、真实地图/天气服务、本机私人库与远端共同计划分离，以及真机和真实旅行验证。
+
+以下保留旧交接作为历史记录。
+
+---
+
+# 0.1 历史交接
 最新方向先读《网页规划与手机随行分工.md》。用户实测手机地图难用，要求网页继续完善地图与行前规划、手机突出当日旅游。0.2网页迁移是中间实现，勿继续以整套网页塞入手机作为最终体验。完整旧版网页可运行 python scripts/run_web.py；默认仅监听本机8898，运行数据位于忽略提交的runtime目录。
 
 仓库 https://github.com/alkahara/beijing-escape-plan

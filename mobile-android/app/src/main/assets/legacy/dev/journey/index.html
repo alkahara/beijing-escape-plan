@@ -1,1 +1,41 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>逐野</title><link rel="stylesheet" href="style.css"><script src="app.js" defer></script><script src="/dev/bird/android.js" defer></script></head><body><header><a href="/dev/journey/index.html">逐野</a><nav><button data-action="home">旅行</button><button data-action="map">地图</button><a href="/#M1">发现</a><a href="/#R1">足迹</a></nav></header><main id="app"></main><dialog id="modal"></dialog><div id="message" role="status"></div><input id="import" type="file" accept=".json,application/json" hidden></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>逐野</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="/dev/assets/maplibre-gl.css">
+  <script src="/dev/assets/maplibre-gl.js" defer></script>
+  <script src="/dev/assets/provinces.js" defer></script>
+  <script src="/dev/assets/travel-data.js" defer></script>
+  <script src="/dev/assets/rail-basemap.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="constraints.js" defer></script>
+  <script src="collaboration.js" defer></script>
+  <script src="memories.js" defer></script>
+  <script src="studio.js" defer></script>
+  <script src="planner.js" defer></script>
+  <script src="handbook.js" defer></script>
+  <script src="reminders.js" defer></script>
+  <script src="edits.js" defer></script>
+  <script src="reservations.js" defer></script>
+  <script src="lifecycle.js" defer></script>
+  <script src="bookshelf.js" defer></script>
+  <script src="map-tools.js" defer></script>
+  <script src="caption.js" defer></script>
+  <script src="stories.js" defer></script>
+  <script src="account.js" defer></script>
+  <script src="weather.js" defer></script>
+  <script src="observations.js" defer></script>
+  <script src="/dev/bird/android.js" defer></script>
+</head>
+<body>
+  <header><a href="/dev/journey/index.html">逐野</a><nav>
+    <button data-action="home">旅行</button><button data-action="map">地图</button>
+    <button data-group-home>同行</button><button data-plan="discover">选城</button><a href="/#M1">发现</a><button data-memory="home">足迹</button><button data-account="open">个人中心</button>
+  </nav></header>
+  <main id="app"></main><dialog id="modal"></dialog><div id="message" role="status"></div>
+  <input id="import" type="file" accept=".json,application/json" hidden>
+</body>
+</html>

@@ -1,9 +1,10 @@
 <resources>
-    <style name="ZhuyeTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <style name="ZhuyeBaseTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">#FFFCF3</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:navigationBarColor">#293D35</item>
         <item name="android:colorAccent">#236354</item>
         <item name="android:fontFamily">sans</item>
     </style>
+    <style name="ZhuyeTheme" parent="ZhuyeBaseTheme"/>
 </resources>

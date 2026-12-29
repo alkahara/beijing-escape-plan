@@ -736,6 +736,12 @@ document.addEventListener("submit", async (e) => {
         S.user = (await api("me")).user;
         await refresh();
         let pendingTrip = false;
+        const returnUrl = sessionStorage.getItem('bird-return-url');
+        if (returnUrl && /^\/dev\/journey\//.test(returnUrl)) {
+          sessionStorage.removeItem('bird-return-url');
+          location.href = returnUrl;
+          return;
+        }
         const pendingRaw = sessionStorage.getItem("bird-pending-record");
         if (pendingRaw) {
           const pending = JSON.parse(pendingRaw),

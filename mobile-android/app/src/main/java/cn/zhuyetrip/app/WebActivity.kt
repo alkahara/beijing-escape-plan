@@ -32,11 +32,15 @@ class WebActivity : ComponentActivity() {
     private var base = ""
     private var local = ""
     private var pendingFile: ValueCallback<Array<Uri>>? = null
+    private var pendingPhotoPicker: Intent? = null
     private var capture: Uri? = null
     private var pendingBytes: ByteArray? = null
     private var permissionRequest: PermissionRequest? = null
     private var geoCallback: GeolocationPermissions.Callback? = null
     private var geoOrigin = ""
+    private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
+        if (!allowed) toast("系统通知未开启")
+    }
     private val filePicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val uris = if (result.resultCode == RESULT_OK) {
             val clip = result.data?.clipData
@@ -73,6 +77,11 @@ class WebActivity : ComponentActivity() {
         permissionRequest = null
         geoCallback?.invoke(geoOrigin, ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED, false)
         geoCallback = null
+        pendingPhotoPicker?.let { chooser ->
+            pendingPhotoPicker = null
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) attachCamera(chooser)
+            runCatching { filePicker.launch(chooser) }.onFailure { pendingFile?.onReceiveValue(null); pendingFile=null; toast("未找到照片选择器") }
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -90,14 +99,24 @@ class WebActivity : ComponentActivity() {
             bar.addView(Button(this).apply { text = label; textSize = 12f; minimumWidth = 0; setOnClickListener { onClick() } },
                 LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 44.dp()))
         }
-        button("旅行") { navigate("/dev/journey/index.html") }
-        button("铁路图") { navigate("/v2/beijing_real_rail_map_v2.html") }
+        button("选城") { navigate("/dev/journey/index.html?recommend=1") }
+        button("◉") { navigate("/dev/journey/index.html?space=account") }
         button("更多") { menu() }
         root.addView(bar)
         progress = ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal).apply { max = 100 }
         root.addView(progress,LinearLayout.LayoutParams(-1,3.dp()))
         web = WebView(this)
         root.addView(web,LinearLayout.LayoutParams(-1,0,1f))
+        val tabs = LinearLayout(this).apply { gravity = android.view.Gravity.CENTER; setPadding(8.dp(), 4.dp(), 8.dp(), 4.dp()) }
+        listOf("发现" to "/dev/index.html?bird=1", "旅行" to "/dev/journey/index.html", "足迹" to "/dev/journey/index.html?space=footprints").forEach { (label, path) ->
+            tabs.addView(Button(this).apply {
+                text = label
+                textSize = 15f
+                setTextColor(0xFF236354.toInt())
+                setOnClickListener { navigate(path) }
+            }, LinearLayout.LayoutParams(0, 52.dp(), 1f))
+        }
+        root.addView(tabs)
         setContentView(root)
         web.settings.apply {
             javaScriptEnabled = true
@@ -123,7 +142,18 @@ class WebActivity : ComponentActivity() {
                 if (request.isForMainFrame && uri.scheme in listOf("https","http","geo")) runCatching { startActivity(Intent(Intent.ACTION_VIEW, uri)) }
                 return true
             }
-            override fun onPageFinished(view: WebView, url: String) { CookieManager.getInstance().flush() }
+            override fun onPageFinished(view: WebView, url: String) {
+                CookieManager.getInstance().flush()
+                if (url.startsWith(base + "/")) view.evaluateJavascript("""
+                    (()=>{
+                        document.body.classList.add('android-host');
+                        if(!document.getElementById('zhuye-native-layout')){
+                            const style=document.createElement('style');style.id='zhuye-native-layout';
+                            style.textContent='body.android-host>header{display:none!important}body.android-host main#app{padding-bottom:20px}';document.head.append(style);
+                        }
+                    })()
+                """.trimIndent(), null)
+            }
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                 if (request.isForMainFrame) toast("页面暂时无法打开，可在更多中返回本机服务或刷新")
             }
@@ -154,14 +184,13 @@ class WebActivity : ComponentActivity() {
                     putExtra(Intent.EXTRA_ALLOW_MULTIPLE,params.mode==FileChooserParams.MODE_OPEN_MULTIPLE)
                 }
                 val chooser=Intent.createChooser(pick,"选择照片或文件")
+                if(pick.type=="image/*" && ContextCompat.checkSelfPermission(this@WebActivity,Manifest.permission.CAMERA)!=PackageManager.PERMISSION_GRANTED) {
+                    pendingPhotoPicker=chooser
+                    permissions.launch(arrayOf(Manifest.permission.CAMERA))
+                    return true
+                }
                 if(pick.type=="image/*" && ContextCompat.checkSelfPermission(this@WebActivity,Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED) {
-                    val folder=File(cacheDir,"capture").apply{mkdirs()}
-                    capture=FileProvider.getUriForFile(this@WebActivity,"cn.zhuyetrip.app.files",File(folder,"photo-${System.currentTimeMillis()}.jpg"))
-                    val camera=Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE).apply {
-                        putExtra(android.provider.MediaStore.EXTRA_OUTPUT,capture)
-                        addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    }
-                    chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS,arrayOf(camera))
+                    attachCamera(chooser)
                 }
                 runCatching { filePicker.launch(chooser) }.onFailure { callback.onReceiveValue(null); pendingFile=null; toast("未找到文件选择器") }
                 return true
@@ -202,13 +231,30 @@ class WebActivity : ComponentActivity() {
                     base=getPreferences(MODE_PRIVATE).getString("remote-service",null) ?: local
                     status.text="逐野"
                     val saved=savedInstanceState?.getString("webUrl")
-                    web.loadUrl(if(saved!=null && saved.startsWith(base+"/")) saved else "$base/dev/journey/index.html")
+                    val notificationTrip = intent.getStringExtra("tripId")?.takeIf { Regex("[a-f0-9]{32}").matches(it) }
+                    web.loadUrl(if(notificationTrip!=null) "$base/dev/journey/index.html?trip=$notificationTrip" else if(saved!=null && saved.startsWith(base+"/")) saved else "$base/dev/journey/index.html?launch=1")
                 }
             }.onFailure { error ->
                 android.util.Log.e("Zhuye","Local service failed",error)
                 runOnUiThread { status.text="启动未完成"; AlertDialog.Builder(this).setMessage("本机服务启动失败，已有记录保留。\n"+error.message).setPositiveButton("重试"){_,_->recreate()}.show() }
             }
         }.start()
+    }
+    private fun attachCamera(chooser: Intent) {
+        val folder=File(cacheDir,"capture").apply{mkdirs()}
+        capture=FileProvider.getUriForFile(this,"cn.zhuyetrip.app.files",File(folder,"photo-${System.currentTimeMillis()}.jpg"))
+        val camera=Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE).apply {
+            putExtra(android.provider.MediaStore.EXTRA_OUTPUT,capture)
+            addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS,arrayOf(camera))
+    }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intent.getStringExtra("tripId")?.takeIf { Regex("[a-f0-9]{32}").matches(it) }?.let {
+            navigate("/dev/journey/index.html?trip=$it")
+        }
     }
     private fun navigate(path:String){if(base.isNotEmpty())web.loadUrl(base+path)}
     private fun menu(){
@@ -220,7 +266,7 @@ class WebActivity : ComponentActivity() {
                 3->permissions.launch(arrayOf(Manifest.permission.CAMERA,Manifest.permission.RECORD_AUDIO))
                 4->serviceDialog()
                 5->{getPreferences(MODE_PRIVATE).edit().remove("remote-service").apply();base=local;navigate("/#M1")}
-                6->AlertDialog.Builder(this).setMessage("0.2.0 · 已迁入原网页、真实铁路图、102目的地及历史车次。\n\n默认运行本机独立服务，账号和记录在本机。跨设备同行须连接同一共同服务。语言模型需在服务端配置，当前本机模式使用资料检索。底图瓦片需要联网。\n\n卸载或清除数据会删除记录。").setPositiveButton("知道了",null).show()
+                6->AlertDialog.Builder(this).setMessage("0.4.0 · 旅行规划、随行手册、地图相册与同行协商。\n\n默认运行本机独立服务，账号和记录在本机。跨设备同行须连接同一共同服务。语言模型与道路查询需在服务端配置。铁路车次为历史参考，底图瓦片需要联网。\n\n卸载或清除数据会删除记录。").setPositiveButton("知道了",null).show()
                 7->{
                     if(base!=local)toast("共同服务的审核权限由该服务管理员提供")
                     else {
@@ -261,7 +307,44 @@ class WebActivity : ComponentActivity() {
         AlertDialog.Builder(this).setTitle("网页版全部功能").setItems(pages.map{it.second}.toTypedArray()){_,index->navigate("/#"+pages[index].first)}.show()
     }
     inner class Bridge {
+        @JavascriptInterface fun scheduleReminders(value: String) {
+            runCatching { TravelNotifications.schedule(applicationContext, value) }.onFailure { runOnUiThread { toast("提醒未能更新，请重试") } }
+        }
+        @JavascriptInterface fun requestNotifications() { runOnUiThread {
+            if (android.os.Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this@WebActivity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+                notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } }
         @JavascriptInterface fun printPage(){runOnUiThread{(getSystemService(PRINT_SERVICE) as PrintManager).print("逐野旅行计划",web.createPrintDocumentAdapter("逐野旅行计划"),null)}}
+        @JavascriptInterface fun shareImage(encoded:String,text:String){
+            if(encoded.length>12_000_000)return
+            val bytes=runCatching{Base64.decode(encoded,Base64.DEFAULT)}.getOrNull()?:return
+            val bounds=android.graphics.BitmapFactory.Options().apply{inJustDecodeBounds=true}
+            android.graphics.BitmapFactory.decodeByteArray(bytes,0,bytes.size,bounds)
+            if(bounds.outMimeType!="image/jpeg"||bounds.outWidth<=0||bounds.outHeight<=0)return
+            runOnUiThread{runCatching{
+                val directory=File(cacheDir,"capture").apply{mkdirs()}
+                directory.listFiles()?.filter{it.name.startsWith("share-")&&System.currentTimeMillis()-it.lastModified()>86_400_000}?.forEach{it.delete()}
+                val file=File.createTempFile("share-",".jpg",directory).apply{writeBytes(bytes)}
+                val uri=FileProvider.getUriForFile(this@WebActivity,"$packageName.files",file)
+                val intent=Intent(Intent.ACTION_SEND).apply{type="image/jpeg";putExtra(Intent.EXTRA_STREAM,uri);putExtra(Intent.EXTRA_TEXT,text.take(500));clipData=android.content.ClipData.newUri(contentResolver,"逐野旅行照片",uri);addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)}
+                startActivity(Intent.createChooser(intent,"分享旅行"))
+            }.onFailure{toast("暂时无法分享，可以先保存图片")}}
+        }
+        @JavascriptInterface fun saveGallery(encoded:String){
+            if(android.os.Build.VERSION.SDK_INT<29){save("逐野旅行.jpg","image/jpeg",encoded);return}
+            if(encoded.length>12_000_000)return
+            val bytes=runCatching{Base64.decode(encoded,Base64.DEFAULT)}.getOrNull()?:return
+            val bounds=android.graphics.BitmapFactory.Options().apply{inJustDecodeBounds=true}
+            android.graphics.BitmapFactory.decodeByteArray(bytes,0,bytes.size,bounds)
+            if(bounds.outMimeType!="image/jpeg"||bounds.outWidth<=0||bounds.outHeight<=0)return
+            var target:Uri?=null
+            runCatching{
+                val values=android.content.ContentValues().apply{put(android.provider.MediaStore.Images.Media.DISPLAY_NAME,"逐野-${System.currentTimeMillis()}.jpg");put(android.provider.MediaStore.Images.Media.MIME_TYPE,"image/jpeg");put(android.provider.MediaStore.Images.Media.RELATIVE_PATH,"Pictures/Zhuye");put(android.provider.MediaStore.Images.Media.IS_PENDING,1)}
+                target=contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI,values)?:error("图片未保存")
+                contentResolver.openOutputStream(target!!)?.use{it.write(bytes)}?:error("图片未保存")
+                contentResolver.update(target!!,android.content.ContentValues().apply{put(android.provider.MediaStore.Images.Media.IS_PENDING,0)},null,null)
+            }.onSuccess{runOnUiThread{toast("已保存至相册")}}.onFailure{target?.let{contentResolver.delete(it,null,null)};runOnUiThread{toast("图片未保存，请重试")}}
+        }
         @JavascriptInterface fun save(name:String,mime:String,encoded:String){
             if(encoded.length>45_000_000){runOnUiThread{toast("文件过大，请分批保存")};return}
             val bytes=runCatching{Base64.decode(encoded,Base64.DEFAULT)}.getOrNull()?:return

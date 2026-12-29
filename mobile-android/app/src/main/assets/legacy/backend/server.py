@@ -94,13 +94,17 @@ def catalog():
 
 
 CATALOG = catalog()
-KINDS = {'favorite', 'trip', 'note', 'wish', 'letter', 'bottle', 'request', 'activity', 'observation', 'relay', 'artwork', 'review', 'book'}
+KINDS = {'favorite', 'trip', 'note', 'wish', 'letter', 'bottle', 'request', 'activity', 'observation', 'relay', 'artwork', 'review', 'book', 'story'}
 PUBLIC_KINDS = {'letter', 'bottle', 'request', 'activity', 'relay'}
 
 
 def validate_content(data):
     if not isinstance(data, dict):
         raise ValueError('内容需为对象')
+    if data.get('status') == 'ready' and 'stops' in data:
+        from journey_rules import evaluate
+        if not data['stops'] or not evaluate(data)['canFinalize']:
+            raise ValueError('计划仍有时间或预算冲突')
     if data.get('startDate') and data.get('endDate'):
         from datetime import datetime
         if datetime.fromisoformat(data['endDate']) <= datetime.fromisoformat(data['startDate']):
@@ -173,6 +177,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def respond(self, data, status=200, cookie=None):
         body = json.dumps(data, ensure_ascii=False).encode()
+        connection = getattr(self, '_api_connection', None)
+        if connection is not None:
+            if status < 400:
+                connection.commit()
+            else:
+                connection.rollback()
         self.send_response(status)
         self.send_header('Content-Type', 'application/json; charset=utf-8')
         self.send_header('Content-Length', str(len(body)))
@@ -226,7 +236,11 @@ class Handler(BaseHTTPRequestHandler):
                 cleanup_records(con)
                 # Finish housekeeping before a potentially slow model request.
                 con.commit()
-                self.api(con, method, path, data, parse_qs(urlparse(self.path).query))
+                self._api_connection = con
+                try:
+                    self.api(con, method, path, data, parse_qs(urlparse(self.path).query))
+                finally:
+                    self._api_connection = None
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             return
         except PermissionError as e:
@@ -239,6 +253,27 @@ class Handler(BaseHTTPRequestHandler):
             self.respond({'error': '服务器处理失败，请稍后重试。'}, 500)
 
     def api(self, con, method, path, data, query):
+        if path.startswith('/api/account/'):
+            from account_api import handle
+            return handle(self, con, method, path, data)
+        if path.startswith('/api/maps/'):
+            from map_services import handle
+            return handle(self, con, method, path, data)
+        if path == '/api/journey/recommend' and method == 'POST':
+            from journey_planning import recommend
+            return self.respond(recommend(data, CATALOG, tools))
+        if path == '/api/knowledge' or path.startswith('/api/admin/knowledge'):
+            from knowledge import handle
+            return handle(self, con, method, path, data, query)
+        if path == '/api/media' or path.startswith('/api/media/'):
+            from private_media import handle
+            return handle(self, con, self.user(con)['id'], method, path, data)
+        if path.startswith('/api/collaboration'):
+            from collaboration_v2 import handle
+            return handle(self, con, self.user(con)['id'], method, path, data)
+        if path.startswith('/api/journey/'):
+            from journey_api import handle
+            return handle(self, con, self.user(con)['id'], method, path, data)
         if path == '/api/health':
             return self.respond({'ok': True, 'cities': len(CATALOG['entries']), 'agent': 'model' if os.environ.get('BIRD_MODEL_KEY') else 'local'})
         if path == '/api/cities' and method == 'GET':
@@ -396,6 +431,11 @@ class Handler(BaseHTTPRequestHandler):
                 if not isinstance(content, dict):
                     raise ValueError('内容需为对象')
                 validate_content(content)
+                if row['kind'] == 'trip' and content.get('stops') and content.get('status') == 'ready':
+                    from journey_rules import evaluate
+                    result = evaluate(content)
+                    if not result['canFinalize']:
+                        return self.respond({'error': '计划仍有时间或预算冲突', 'conflicts': result['conflicts']}, 409)
                 # 修改已发布内容后重新进入审核。
                 visibility = 'pending' if data.get('publish') and row['kind'] in PUBLIC_KINDS else 'private'
                 con.execute('UPDATE records SET data=?,visibility=?,updated=? WHERE id=?', (json.dumps(content, ensure_ascii=False), visibility, time.time(), rid))
