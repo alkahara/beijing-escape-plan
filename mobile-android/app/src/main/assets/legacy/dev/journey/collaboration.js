@@ -1,12 +1,19 @@
 (() => {
- let room=null,polling=false,pending=0,operations=Promise.resolve();
+ let room=null,polling=false,pending=0,operations=Promise.resolve(),shelfRequest=0;
  const run=operation=>{pending++;operations=operations.catch(()=>{}).then(operation).catch(err=>message(err.message)).finally(()=>pending--)};
  const request=(action,data={})=>api('collaboration/'+room.id+'/'+action,'POST',{revision:room.revision,...data});
  const btn=(label,action,key="")=>'<button data-team="'+action+'" data-key="'+esc(key)+'">'+label+'</button>';
  async function shelf(){
-  view='groups';const result=await api('collaboration');
-  if(view!=='groups')return;
-  $('#app').innerHTML='<h1>同行计划</h1><div class="actions">'+btn('发起同行','create')+btn('加入同行','join')+'</div>'+result.items.map(r=>'<button class="book" data-team="open" data-key="'+esc(r.id)+'"><strong>'+esc(r.title)+'</strong>'+esc(r.city)+' · '+r.members.length+'人</button>').join('');
+  const sequence=++shelfRequest;view='groups';
+  $('#app').innerHTML='<h1>同行计划</h1><div class="actions">'+btn('发起同行','create')+btn('加入同行','join')+btn('重新连接','reload')+'</div><div id="team-rooms" role="status">连接中…</div>';
+  try{
+   const result=await api('collaboration');
+   if(view!=='groups'||sequence!==shelfRequest)return;
+   $('#team-rooms').innerHTML=result.items.map(r=>'<button class="book" data-team="open" data-key="'+esc(r.id)+'"><strong>'+esc(r.title)+'</strong>'+esc(r.city)+' · '+r.members.length+'人</button>').join('')||'<p>还没有同行计划</p>';
+  }catch(error){
+   if(view!=='groups'||sequence!==shelfRequest)return;
+   $('#team-rooms').textContent=error.message;message(error.message);
+  }
  }
  async function joining(){await refresh();if(!records.length){message('先创建一份本机旅行计划');return}modal('<h2>加入同行</h2><form id="team-join"><label>邀请码或邀请链接<input name="invite" required value="'+esc(window.ZhuyeInvite.pending()?.invite||'')+'"></label><label>个人计划<select name="tripId">'+records.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.data.title)+'</option>').join('')+'</select></label><button>确认加入</button></form>')}
  window.ZhuyeCollaboration={open:shelf,join:joining};
@@ -27,6 +34,7 @@
   run(async()=>{
    const a=b.dataset.team,key=b.dataset.key;
    if(a==='open')return load(key);
+   if(a==='reload')return shelf();
    if(a==='refresh')return load(room.id);
    if(a==='join'){await joining();return}
    if(a==='create'){

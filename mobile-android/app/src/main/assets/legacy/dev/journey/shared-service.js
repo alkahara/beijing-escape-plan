@@ -18,7 +18,7 @@
  }
 
  new MutationObserver(()=>{
-  if(view!=='groups'||$('[data-shared=settings]'))return;
+  if(!['groups','group'].includes(view)||$('[data-shared=settings]'))return;
   $('#app .actions')?.insertAdjacentHTML('beforeend','<button data-shared="settings">同行服务</button>');
  }).observe($('#app'),{childList:true,subtree:true});
  document.addEventListener('click',e=>{
