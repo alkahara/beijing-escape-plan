@@ -1,6 +1,6 @@
 param([Parameter(Mandatory=$true)][string]$Serial,[string]$SdkPath=(Join-Path $env:USERPROFILE 'AppData\Local\Android\Sdk'))
 $ErrorActionPreference='Stop'
-$apk=Join-Path (Split-Path -Parent $PSScriptRoot) 'dist\Zhuye-0.6.0.apk'
+$apk=Join-Path (Split-Path -Parent $PSScriptRoot) 'dist\Zhuye-0.7.0.apk'
 if(!(Test-Path -LiteralPath $apk)){throw 'Run package.ps1 first'}
 $adb=Join-Path $SdkPath 'platform-tools\adb.exe'
 & $adb -s $Serial get-state

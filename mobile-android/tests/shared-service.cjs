@@ -25,6 +25,13 @@ const {chromium}=require(process.env.BIRD_PLAYWRIGHT||'playwright-core');
   const persisted=await page.evaluate(async()=>({user:(await(await fetch('/api/me')).json()).user,items:(await(await fetch('/api/records')).json()).items}));
   assert.equal(persisted.user.id,initial);assert.equal(persisted.items.length,1);assert.equal(persisted.items[0].data.notes[0].text,'只在本机的随笔');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  let automaticJoins=0;page.on('request',request=>{if(request.url().endsWith('/api/collaboration/join'))automaticJoins++});
+  await page.goto(base+'/dev/journey/index.html?space=groups&invite=abcdefghijklmnop&service='+encodeURIComponent('https://shared.example'));
+  await page.locator('#shared-connect').waitFor();assert.equal(await page.locator('#shared-connect [name=url]').inputValue(),'https://shared.example');
+  assert.equal(new URL(page.url()).searchParams.get('invite'),null);
+  await page.locator('#shared-connect [name=username]').fill('同行账号');await page.locator('#shared-connect [name=password]').fill('remote-password-2026');await page.locator('#shared-connect button').click();
+  await page.locator('#team-join').waitFor();assert.equal(await page.locator('#team-join [name=invite]').inputValue(),'abcdefghijklmnop');
+  assert.equal(automaticJoins,0);assert.equal(await page.locator('#team-join [name=tripId] option').count(),1);
   console.log('PASS: companion connection settings keep local origin, local login and private library; only chosen remote credentials sent; disconnect preserves notes');
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exit(1)});

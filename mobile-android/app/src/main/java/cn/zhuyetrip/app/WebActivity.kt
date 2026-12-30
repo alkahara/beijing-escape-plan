@@ -232,7 +232,8 @@ class WebActivity : ComponentActivity() {
                     status.text="逐野"
                     val saved=savedInstanceState?.getString("webUrl")
                     val notificationTrip = intent.getStringExtra("tripId")?.takeIf { Regex("[a-f0-9]{32}").matches(it) }
-                    web.loadUrl(if(notificationTrip!=null) "$base/dev/journey/index.html?trip=$notificationTrip" else if(saved!=null && saved.startsWith(base+"/")) saved else "$base/dev/journey/index.html?launch=1")
+                    val invitation = TravelInvitation.path(intent.data)
+                    web.loadUrl(if(invitation!=null) base+invitation else if(notificationTrip!=null) "$base/dev/journey/index.html?trip=$notificationTrip" else if(saved!=null && saved.startsWith(base+"/")) saved else "$base/dev/journey/index.html?launch=1")
                 }
             }.onFailure { error ->
                 android.util.Log.e("Zhuye","Local service failed",error)
@@ -252,6 +253,7 @@ class WebActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        TravelInvitation.path(intent.data)?.let { navigate(it); return }
         intent.getStringExtra("tripId")?.takeIf { Regex("[a-f0-9]{32}").matches(it) }?.let {
             navigate("/dev/journey/index.html?trip=$it")
         }
@@ -266,7 +268,7 @@ class WebActivity : ComponentActivity() {
                 3->permissions.launch(arrayOf(Manifest.permission.CAMERA,Manifest.permission.RECORD_AUDIO))
                 4->serviceDialog()
                 5->{base=local;navigate("/dev/journey/index.html")}
-                6->AlertDialog.Builder(this).setMessage("0.6.0 · 旅行规划、随行手册、地图相册与同行协商。\n\n默认运行本机独立服务，账号和记录在本机。跨设备同行只上传主动共享的计划，个人照片与随笔留在本机。语言模型与道路查询需在服务端配置。铁路车次为历史参考，底图瓦片需要联网。\n\n卸载或清除数据会删除记录。").setPositiveButton("知道了",null).show()
+                6->AlertDialog.Builder(this).setMessage("0.7.0 · 旅行规划、随行手册、地图相册与同行协商。\n\n默认运行本机独立服务，账号和记录在本机。跨设备同行只上传主动共享的计划，个人照片与随笔留在本机。语言模型与道路查询需在服务端配置。铁路车次为历史参考，底图瓦片需要联网。\n\n卸载或清除数据会删除记录。").setPositiveButton("知道了",null).show()
                 7->{
                     if(base!=local)toast("共同服务的审核权限由该服务管理员提供")
                     else {
