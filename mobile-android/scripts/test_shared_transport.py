@@ -19,8 +19,9 @@ def serve(database,cert,key,ca,pipe):
     os.environ['SSL_CERT_FILE']=ca
     sys.path.insert(0,str(PROJECT/'app/src/main/assets/legacy/backend'))
     import server
+    from shared_service import SharedHandler
     server.initialize()
-    class Quiet(server.Handler):
+    class Quiet(SharedHandler if cert else server.Handler):
         def log_message(self,*args):pass
     http=server.ThreadingHTTPServer(('127.0.0.1',0),Quiet)
     if cert:
@@ -48,8 +49,8 @@ def certificate(folder):
     return str(certificate),str(private)
 
 class Client:
-    def __init__(self,base):
-        self.base=base;self.opener=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    def __init__(self,base,ca=None):
+        self.base=base;self.opener=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()),urllib.request.HTTPSHandler(context=ssl.create_default_context(cafile=ca)))
     def call(self,path,data=None,method=None):
         payload=json.dumps(data).encode() if data is not None else None
         request=urllib.request.Request(self.base+'/api/'+path,data=payload,method=method or ('POST' if data is not None else 'GET'),headers={'Content-Type':'application/json'})
@@ -68,6 +69,11 @@ def main():
             return ('https://localhost:' if tls else 'http://127.0.0.1:')+str(port)
         try:
             remote=start('shared',True);clients=[Client(start('device-a')),Client(start('device-b'))]
+            public=Client(remote,cert)
+            for path in ('records','media','shared-service','knowledge'):
+                try:public.call(path)
+                except urllib.error.HTTPError as error:assert error.code==404
+                else:raise AssertionError('Personal endpoint exposed: '+path)
             trips=[]
             for i,client in enumerate(clients):
                 client.call('auth/register',{'username':'device-'+str(i),'password':'local-password-2026'})
