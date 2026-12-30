@@ -34,7 +34,7 @@ class Photographs(unittest.TestCase):
         con=sqlite3.connect(':memory:');con.row_factory=sqlite3.Row
         try:
             cards=photo_cards.handle(Handler(),con,'POST',{'cities':['济南']})['items']
-            self.assertEqual(len(cards),1)
+            self.assertGreaterEqual(len(cards),1);cards=[c for c in cards if c['name']=='趵突泉景区'];self.assertEqual(cards[0]['image'],'')
             self.assertEqual(cards[0]['name'],'趵突泉景区')
             self.assertEqual(cards[0]['author'],'George Wenn')
             self.assertTrue(cards[0]['source'].startswith('https://commons.wikimedia.org/'))

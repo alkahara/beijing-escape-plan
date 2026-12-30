@@ -7,7 +7,7 @@ const {chromium}=require(process.env.BIRD_PLAYWRIGHT||'playwright-core');
   await page.goto(base+'/#A3');await page.locator('[name=username]').fill('flip-'+Date.now());await page.locator('[name=password]').fill('test-password-2026');await page.locator('button[value=register]').click();await page.waitForURL('**/#A4');
   const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aGZ8AAAAASUVORK5CYII=';
   await page.route('**/api/journey/photo-cards',route=>route.fulfill({json:{mode:'daily',items:Array.from({length:12},(_,i)=>({id:'photo-'+i,placeId:'place-'+i,city:'天津市区',name:'地点'+i,image,description:'',rights:'test fixture'}))}}));
-  await page.goto(base+'/dev/journey/index.html?space=flip');await page.locator('.flip-card img').waitFor();assert.ok(!(await page.locator('main').innerText()).includes('天津'));
+  await page.goto(base+'/dev/journey/index.html?space=flip');await page.locator('.flip-card').waitFor();assert.ok(!(await page.locator('main').innerText()).includes('天津'));
   await page.locator('[data-flip=like]').click();
   for(let i=0;i<10;i++)await page.locator('[data-flip=next]').click();
   assert.equal(await page.locator('.flip-card').count(),1);

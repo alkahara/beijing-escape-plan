@@ -46,7 +46,11 @@ def public(room, uid):
 def key(city, node):
     return city + "|" + str(node.get("placeId") or node.get("name", "")).strip()
 
-def import_trip(con, uid, trip_id):
+def import_trip(con, uid, trip_id, device_plan=None):
+    if device_plan is not None:
+        from shared_gateway import shared_plan
+        plan=shared_plan(device_plan)
+        return plan['city'],plan
     row = con.execute("SELECT data FROM records WHERE id=? AND user_id=? AND kind='trip'", (trip_id, uid)).fetchone()
     if not row:
         raise PermissionError("无法导入他人的私人计划")
@@ -117,7 +121,7 @@ def handle(handler, con, uid, method, path, data):
                 found.append(public(room, uid))
         return handler.respond({"items": found})
     if path == "/api/collaboration" and method == "POST":
-        city, trip = import_trip(con, uid, data.get("tripId"))
+        city, trip = import_trip(con, uid, data.get("tripId"), data.get('devicePlan'))
         code = secrets.token_urlsafe(12)
         room = {"id": secrets.token_hex(12), "city": city, "title": trip.get("title", city), "date": trip.get("date", ""),
                 "version": 1, "finalized": False, "members": [{"id": uid, "name": name, "color": COLORS[0], "confirmed": None,**private_preferences(trip)}],
@@ -138,7 +142,7 @@ def handle(handler, con, uid, method, path, data):
             return handler.respond({"room": public(room, uid)})
         if len(active(room)) >= 4:
             raise ValueError("同行人数已满")
-        city, trip = import_trip(con, uid, data.get("tripId"))
+        city, trip = import_trip(con, uid, data.get("tripId"), data.get('devicePlan'))
         if city != room["city"]:
             raise ValueError("请选择同一个目的地的计划")
         room["members"] = [m for m in room["members"] if m["id"] != uid]
@@ -171,7 +175,7 @@ def handle(handler, con, uid, method, path, data):
             con.execute("DELETE FROM shared_plans WHERE id=?", (room["id"],))
             return handler.respond({"ok": True})
         invalidate(room)
-    elif room["finalized"] and action != "copy":
+    elif room["finalized"] and action not in ("copy", "device-copy"):
         raise ValueError("计划已定稿，请使用各自的独立手册")
     elif action == "vote":
         item = next((i for i in room["items"] if i["key"] == data.get("key")), None)
@@ -245,10 +249,12 @@ def handle(handler, con, uid, method, path, data):
         if all(m["confirmed"] == room["version"] for m in active(room)):
             room["finalized"] = True
             room["changes"] = []
-    elif action == "copy":
+    elif action in ("copy", "device-copy"):
         if not room["finalized"]:
             raise ValueError("全员确认后才能保存独立手册")
         plan = plan_for(room, uid)
+        if action=='device-copy':
+            return handler.respond({'plan':plan})
         existing = room.get("copies", {}).get(uid)
         if existing and con.execute("SELECT id FROM records WHERE id=? AND user_id=?", (existing, uid)).fetchone():
             return handler.respond({"id": existing, "plan": plan})

@@ -271,9 +271,16 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/api/media' or path.startswith('/api/media/'):
             from private_media import handle
             return handle(self, con, self.user(con)['id'], method, path, data)
+        if path=='/api/shared-service':
+            from shared_gateway import configure
+            return configure(self, con, self.user(con)['id'], method, data)
         if path.startswith('/api/collaboration'):
+            from shared_gateway import forward, connection
+            uid=self.user(con)['id']
+            if connection(con,uid):
+                return forward(self,con,uid,method,path,data)
             from collaboration_v2 import handle
-            return handle(self, con, self.user(con)['id'], method, path, data)
+            return handle(self, con, uid, method, path, data)
         if path.startswith('/api/journey/'):
             from journey_api import handle
             return handle(self, con, self.user(con)['id'], method, path, data)

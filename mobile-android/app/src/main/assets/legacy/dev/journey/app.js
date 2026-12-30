@@ -103,6 +103,7 @@ $("#import").addEventListener("change",async e=>{try{const file=e.target.files[0
   if(id){active=records.find(t=>t.id===id)||null;if(active)view=['ready','travelling','paused'].includes(active.data.status)?'day':active.data.status==='finished'?'review':'edit'}
   if(params.get('space')==='footprints'&&window.ZhuyeMemories){await window.ZhuyeMemories.open();return}
   if(params.get('space')==='account'&&window.ZhuyeAccount){await window.ZhuyeAccount.open();return}
+  if(params.get('space')==='groups'&&window.ZhuyeShared){await window.ZhuyeShared.open();return}
   render();
  }catch(e){message(e.message)}
 })();

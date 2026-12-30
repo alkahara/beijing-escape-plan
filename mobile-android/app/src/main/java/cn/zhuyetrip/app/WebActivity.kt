@@ -228,7 +228,7 @@ class WebActivity : ComponentActivity() {
                 runOnUiThread {
                     if(isDestroyed)return@runOnUiThread
                     local=address
-                    base=getPreferences(MODE_PRIVATE).getString("remote-service",null) ?: local
+                    base=local
                     status.text="逐野"
                     val saved=savedInstanceState?.getString("webUrl")
                     val notificationTrip = intent.getStringExtra("tripId")?.takeIf { Regex("[a-f0-9]{32}").matches(it) }
@@ -258,15 +258,15 @@ class WebActivity : ComponentActivity() {
     }
     private fun navigate(path:String){if(base.isNotEmpty())web.loadUrl(base+path)}
     private fun menu(){
-        AlertDialog.Builder(this).setTitle("逐野").setItems(arrayOf("网页版功能目录","0.1 本机旧草稿","刷新当前页面","照片与语音权限","连接共同服务","返回本机服务","关于本版本","本机审核设置","102目的地原始资料","设备联调")){_,which->
+        AlertDialog.Builder(this).setTitle("逐野").setItems(arrayOf("网页版功能目录","0.1 本机旧草稿","刷新当前页面","照片与语音权限","连接共同服务","旅行书架","关于本版本","本机审核设置","102目的地原始资料","设备联调")){_,which->
             when(which){
                 0->pageDirectory()
                 1->startActivity(Intent(this,MainActivity::class.java))
                 2->web.reload()
                 3->permissions.launch(arrayOf(Manifest.permission.CAMERA,Manifest.permission.RECORD_AUDIO))
                 4->serviceDialog()
-                5->{getPreferences(MODE_PRIVATE).edit().remove("remote-service").apply();base=local;navigate("/#M1")}
-                6->AlertDialog.Builder(this).setMessage("0.5.0 · 旅行规划、随行手册、地图相册与同行协商。\n\n默认运行本机独立服务，账号和记录在本机。跨设备同行须连接同一共同服务。语言模型与道路查询需在服务端配置。铁路车次为历史参考，底图瓦片需要联网。\n\n卸载或清除数据会删除记录。").setPositiveButton("知道了",null).show()
+                5->{base=local;navigate("/dev/journey/index.html")}
+                6->AlertDialog.Builder(this).setMessage("0.6.0 · 旅行规划、随行手册、地图相册与同行协商。\n\n默认运行本机独立服务，账号和记录在本机。跨设备同行只上传主动共享的计划，个人照片与随笔留在本机。语言模型与道路查询需在服务端配置。铁路车次为历史参考，底图瓦片需要联网。\n\n卸载或清除数据会删除记录。").setPositiveButton("知道了",null).show()
                 7->{
                     if(base!=local)toast("共同服务的审核权限由该服务管理员提供")
                     else {
@@ -285,13 +285,13 @@ class WebActivity : ComponentActivity() {
         }.show()
     }
     private fun serviceDialog(){
-        val input=EditText(this).apply{hint="https://你的逐野服务地址";setText(if(base!=local)base else "")}
-        AlertDialog.Builder(this).setTitle("连接共同服务").setMessage("填写已有逐野后端的 HTTPS 地址。同伴须连接同一服务；该服务会接收你登录和主动提交的数据。本机资料保留。")
+        val input=EditText(this).apply{hint="https://你的逐野服务地址";setText(getPreferences(MODE_PRIVATE).getString("remote-service","") ?: "")}
+        AlertDialog.Builder(this).setTitle("连接共同服务").setMessage("填写同行服务的 HTTPS 地址，再登录同行账号。只共享你选择的计划；照片、随笔和私人回忆留在本机。")
             .setView(input).setPositiveButton("连接"){_,_->
                 val value=input.text.toString().trim().trimEnd('/')
                 val uri=Uri.parse(value)
                 if(uri.scheme!="https" || uri.host.isNullOrEmpty() || uri.userInfo!=null || !uri.path.isNullOrEmpty() || uri.query!=null || uri.fragment!=null) toast("请填写 HTTPS 服务根地址")
-                else{getPreferences(MODE_PRIVATE).edit().putString("remote-service",value).apply();base=value;navigate("/#M1")}
+                else{base=local;navigate("/dev/journey/index.html?space=groups&service="+Uri.encode(value))}
             }.setNegativeButton("取消",null).show()
     }
     private fun pageDirectory(){

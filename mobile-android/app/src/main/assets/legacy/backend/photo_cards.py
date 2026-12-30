@@ -39,12 +39,12 @@ def handle(handler,con,method,data):
         return handler.respond({'error':'不支持该操作'},405)
     cards=[]
     for item in items(con):
-        for photo in item.get('photos',[]):
-            url=str(photo.get('url',''))
-            if not photo.get('rights') or not (url.startswith('https://') or re.fullmatch(r'/dev/assets/curated-photos/[a-z0-9-]+\.jpg',url)):
-                continue
-            identity=hashlib.sha256((item['id']+'|'+photo['url']).encode()).hexdigest()[:24]
-            cards.append({'id':identity,'placeId':item['id'],'city':item['city'],'name':item['name'],
-                          'description':str(photo.get('description',''))[:80], 'image':photo['url'],'rights':photo['rights'],
-                          'author':photo.get('author',''),'licenseUrl':photo.get('licenseUrl',''),'source':photo.get('source','')})
+        if item.get('kind') not in ('sight','shop','experience'):
+            continue
+        photo=next(iter(item.get('photos',[])),{})
+        cards.append({'id':hashlib.sha256(('place|'+item['id']).encode()).hexdigest()[:24],
+                      'placeId':item['id'],'city':item['city'],'name':item['name'],
+                      'description':str(item.get('summary',''))[:300],'image':'',
+                      'rights':photo.get('rights',''),'author':photo.get('author',''),
+                      'licenseUrl':photo.get('licenseUrl',''),'source':photo.get('source','')})
     return handler.respond({'items':choose(cards,data.get('cities')),'mode':'daily' if data.get('cities') is None else 'pretrip'})
