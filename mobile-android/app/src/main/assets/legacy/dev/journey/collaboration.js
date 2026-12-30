@@ -1,6 +1,7 @@
 (() => {
  let room=null,polling=false,pending=0,operations=Promise.resolve(),shelfRequest=0;
- const run=operation=>{pending++;operations=operations.catch(()=>{}).then(operation).catch(err=>message(err.message)).finally(()=>pending--)};
+ const submitting=new WeakSet();
+ const run=operation=>{pending++;operations=operations.catch(()=>{}).then(operation).catch(err=>message(err.message)).finally(()=>pending--);return operations};
  const request=(action,data={})=>api('collaboration/'+room.id+'/'+action,'POST',{revision:room.revision,...data});
  const btn=(label,action,key="")=>'<button data-team="'+action+'" data-key="'+esc(key)+'">'+label+'</button>';
  async function shelf(){
@@ -57,17 +58,20 @@
  },true);
  document.addEventListener('submit',e=>{
   const f=e.target;if(!f.id.startsWith('team-'))return;e.preventDefault();e.stopImmediatePropagation();
+  if(submitting.has(f))return;
+  const formData=new FormData(f),buttons=[...f.querySelectorAll('button:not([type]),button[type=submit],input[type=submit]')].filter(b=>!b.disabled);
+  submitting.add(f);buttons.forEach(b=>b.disabled=true);
   run(async()=>{
-   const d=Object.fromEntries(new FormData(f)),a=f.id.slice(5);
+   const d=Object.fromEntries(formData),a=f.id.slice(5);
    if(a==='create'){const result=await api('collaboration','POST',d);room=result.room;view='group';$('#modal').close();display();await window.ZhuyeShared.showInvitation(result.invite);return}
    if(a==='join'){const parsed=window.ZhuyeInvite.parse(d.invite);if(parsed.service){const connection=await api('shared-service');if(!connection.connected||connection.url!==parsed.service){window.ZhuyeInvite.remember(parsed);await window.ZhuyeShared.settings(parsed.service);return}}d.invite=parsed.invite;room=(await api('collaboration/join','POST',d)).room;view='group';window.ZhuyeInvite.clear()}
    if(a==='comment')room=(await request('comment',d)).room;
    if(a==='budget')room=(await request('budget',{budget:Number(d.budget)})).room;
    if(a==='edit')room=(await request('edit',{key:d.key,patch:{minutes:Number(d.minutes)}})).room;
    if(a==='date')room=(await request('date',d)).room;
-   if(a==='cost')room=(await request('cost',{...d,total:Number(d.total),participants:new FormData(f).getAll('participants')})).room;
+   if(a==='cost')room=(await request('cost',{...d,total:Number(d.total),participants:formData.getAll('participants')})).room;
    $('#modal').close();display();
-  });
+  }).finally(()=>{submitting.delete(f);buttons.forEach(b=>b.disabled=false)});
  },true);
  new MutationObserver(()=>{
   if(view!=='group'||!room)return;
