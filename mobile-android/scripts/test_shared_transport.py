@@ -86,7 +86,7 @@ def main():
                 room=client.call('collaboration/'+rid)['room']
                 client.call('collaboration/'+rid+'/confirm',{'revision':room['revision'],'version':room['version']})
             ids=[]
-            for client in clients:
+            for index,client in enumerate(clients):
                 room=client.call('collaboration/'+rid)['room']
                 saved=client.call('collaboration/'+rid+'/copy',{'revision':room['revision']});ids.append(saved['id'])
                 assert saved==client.call('collaboration/'+rid+'/copy',{'revision':room['revision']})
@@ -94,6 +94,10 @@ def main():
                 copy=next(r for r in records if r['id']==saved['id']);assert copy['data']['notes']==[]
                 copy['data']['notes']=[{'text':'independent-local-note'}]
                 client.call('records/'+saved['id'],{'data':copy['data']},'PATCH')
+                if index==0:
+                    client.call('collaboration/'+rid+'/delete',{'revision':room['revision']})
+                    remaining=clients[1].call('collaboration/'+rid)['room']
+                    assert remaining['finalized']
             assert ids[0]!=ids[1]
             clients[0].call('shared-service',method='DELETE')
             assert len(clients[0].call('records')['items'])==2

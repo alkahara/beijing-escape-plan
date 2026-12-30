@@ -31,7 +31,9 @@ def public(room, uid):
     needed = {m["id"] for m in members}
     for item in result["items"]:
         votes = item["votes"]
-        if any(votes.get(p) == "no" for p in needed):
+        if result.get('finalized') and 'finalKeys' in result:
+            item['status']='approved' if item['key'] in result['finalKeys'] else 'disputed'
+        elif any(votes.get(p) == "no" for p in needed):
             item["status"] = "disputed"
         elif any(p not in votes for p in needed):
             item["status"] = "awaiting"
@@ -84,6 +86,7 @@ def save(con, room, previous_revision):
     return bool(changed)
 
 def invalidate(room):
+    room.pop('finalKeys',None)
     room["version"] += 1
     room["finalized"] = False
     for m in active(room):
@@ -168,13 +171,19 @@ def handle(handler, con, uid, method, path, data):
     now = time.time()
     room["locks"] = {k: lock for k, lock in room["locks"].items() if lock["expires"] > now}
     if action == "delete":
+        if room['finalized'] and 'finalKeys' not in room:
+            room['finalKeys']=[i['key'] for i in public(room,uid)['items'] if i['status']=='approved']
         for m in room["members"]:
             if m["id"] == uid:
                 m["deleted"] = True
         if not active(room):
             con.execute("DELETE FROM shared_plans WHERE id=?", (room["id"],))
             return handler.respond({"ok": True})
-        invalidate(room)
+        # Removing an entry must not revoke an already agreed shared edition.
+        # Other members can still download it; existing local books stay independent.
+        room['locks']={k:v for k,v in room['locks'].items() if v['owner']!=uid}
+        if not room['finalized']:
+            invalidate(room)
     elif room["finalized"] and action not in ("copy", "device-copy"):
         raise ValueError("计划已定稿，请使用各自的独立手册")
     elif action == "vote":
@@ -247,6 +256,7 @@ def handle(handler, con, uid, method, path, data):
             raise ValueError("共同计划仍有明确时间冲突")
         next(m for m in active(room) if m["id"] == uid)["confirmed"] = room["version"]
         if all(m["confirmed"] == room["version"] for m in active(room)):
+            room['finalKeys']=[i['key'] for i in public(room,uid)['items'] if i['status']=='approved']
             room["finalized"] = True
             room["changes"] = []
     elif action in ("copy", "device-copy"):

@@ -105,11 +105,39 @@ class Collaboration(unittest.TestCase):
         self.assertEqual(plan['budget'],600)
         self.assertEqual(plan['costs']['lodging'],100)
         self.assertEqual(plan['stops'][0]['state'],'pending')
+    def test_finalized_entry_deletion_does_not_block_remaining_member_copy(self):
+        self.join()
+        version=self.room()['version']
+        self.action('a','confirm',version=version)
+        self.action('b','confirm',version=version)
+        first=self.action('a','copy')[1]['id']
+        self.action('a','delete')
+        remaining=self.room('b')
+        self.assertTrue(remaining['finalized'])
+        self.assertEqual(remaining['version'],version)
+        second=self.action('b','copy')[1]['id']
+        self.assertNotEqual(first,second)
+        self.action('b','delete')
+        self.assertEqual(self.db.execute('SELECT COUNT(*) FROM shared_plans').fetchone()[0],0)
+        self.assertEqual(self.db.execute('SELECT COUNT(*) FROM records WHERE id IN (?,?)',(first,second)).fetchone()[0],2)
     def test_own_budget_blocks_confirmation_when_shared_cost_is_too_high(self):
         self.join();self.action('a','budget',budget=10)
         self.action('b','cost',total=100,category='food',participants=['a','b'],title='饮食')
         with self.assertRaises(ValueError):
             self.action('a','confirm',version=self.room()['version'])
+
+    def test_disputed_alternative_stays_out_after_opponent_removes_entry(self):
+        trip=json.loads(self.db.execute("SELECT data FROM records WHERE id='trip-b'").fetchone()[0])
+        trip['stops'].append({'id':'museum','name':'博物馆','minutes':60,'travelMinutes':0})
+        self.db.execute("UPDATE records SET data=? WHERE id='trip-b'",(json.dumps(trip),))
+        self.join()
+        alternative=next(i for i in self.room()['items'] if i['node']['name']=='博物馆')
+        self.action('a','vote',key=alternative['key'],choice='no')
+        version=self.room()['version']
+        self.action('a','confirm',version=version);self.action('b','confirm',version=version)
+        self.action('a','delete')
+        copied=self.action('b','copy')[1]['plan']
+        self.assertEqual([n['name'] for n in copied['stops']],['海河'])
 
 if __name__ == "__main__":
     unittest.main()
