@@ -1,7 +1,7 @@
 "use strict";
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let records=[],active=null,view="home",saving=false;
-async function api(path,method="GET",data){const r=await fetch("/api/"+path,{method,headers:{"Content-Type":"application/json"},body:data?JSON.stringify(data):undefined});const body=await r.json();if(!r.ok)throw Error(body.error||"操作未完成");return body}
+async function api(path,method="GET",data){const r=await fetch("/api/"+path,{method,headers:{"Content-Type":"application/json"},body:data?JSON.stringify(data):undefined});const body=await r.json();if(!r.ok){const error=Error(body.error||"操作未完成");error.status=r.status;throw error}return body}
 function message(s){$("#message").textContent=s;$("#message").style.display="block";setTimeout(()=>$("#message").style.display="none",3500)}
 function button(s,a,cls=""){return '<button class="'+cls+'" data-action="'+a+'">'+esc(s)+'</button>'}
 function photoCredit(p){const source=/^https:\/\//.test(p.source||'')?'<a href="'+esc(p.source)+'" target="_blank" rel="noopener">原图</a>':'';const license=/^https:\/\//.test(p.licenseUrl||'')?'<a href="'+esc(p.licenseUrl)+'" target="_blank" rel="noopener">'+esc(p.rights)+'</a>':esc(p.rights);return '<details class="photo-credit"><summary>照片来源</summary><p>'+esc(p.author)+' · '+license+' '+source+'</p></details>'}

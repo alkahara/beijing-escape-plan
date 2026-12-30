@@ -11,7 +11,7 @@
   const form=event.target.closest('#team-comment');if(!form?.dataset.draftId)return;
   const value=form.elements.text.value;if(value)drafts.set(form.dataset.draftId,value);else drafts.delete(form.dataset.draftId);
  });
- const run=operation=>{pending++;operations=operations.catch(()=>{}).then(operation).catch(err=>message(err.message)).finally(()=>pending--);return operations};
+ const run=(operation,onError)=>{pending++;operations=operations.catch(()=>{}).then(operation).catch(err=>{onError?.(err);message(err.message)}).finally(()=>pending--);return operations};
  const request=(action,data={})=>api('collaboration/'+room.id+'/'+action,'POST',{revision:room.revision,...data});
  const btn=(label,action,key="")=>'<button data-team="'+action+'" data-key="'+esc(key)+'">'+label+'</button>';
  async function shelf(){
@@ -48,6 +48,16 @@
    if(a==='open')return load(key);
    if(a==='reload')return shelf();
    if(a==='refresh')return load(room.id);
+   if(a==='recover-edit'){
+    const form=b.closest('form');if(!form||submitting.has(form))return;
+    const latest=(await api('collaboration/'+room.id)).room;
+    const item=latest.items.find(i=>i.key===form.elements.key.value);
+    if(!item)throw Error('地点已移除');
+    room=latest;room=(await request('lock',{key:item.key})).room;
+    display();let status=form.querySelector('[data-latest-edit]');
+    if(!status){status=document.createElement('p');status.dataset.latestEdit='';form.prepend(status)}
+    status.textContent='当前停留 '+item.node.minutes+' 分钟 · 第'+room.version+'版';b.remove();return;
+   }
    if(a==='join'){await joining();return}
    if(a==='create'){
     await refresh();modal('<h2>'+ (a==='create'?'发起同行':'加入同行')+'</h2><form id="team-'+a+'">'+(a==='join'?'<label>邀请码或邀请链接<input name="invite" required></label>':'')+'<label>个人计划<select name="tripId">'+records.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.data.title)+'</option>').join('')+'</select></label><button>确认</button></form>');return;
@@ -85,6 +95,8 @@
    if(a==='date')room=(await request('date',d)).room;
    if(a==='cost')room=(await request('cost',{...d,total:Number(d.total),participants:formData.getAll('participants')})).room;
    $('#modal').close();display();
+  },error=>{
+   if(error.status===409&&f.id==='team-edit'&&f.isConnected&&!f.querySelector('[data-team=recover-edit]'))f.insertAdjacentHTML('beforeend','<button type="button" data-team="recover-edit">刷新计划</button>');
   }).finally(()=>{submitting.delete(f);buttons.forEach(b=>b.disabled=false)});
  },true);
  new MutationObserver(()=>{
