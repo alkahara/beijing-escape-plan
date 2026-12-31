@@ -12,8 +12,8 @@ android {
         applicationId = "cn.zhuyetrip.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
-        versionName = "0.7.7"
+        versionCode = 15
+        versionName = "0.7.8"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
     compileOptions {

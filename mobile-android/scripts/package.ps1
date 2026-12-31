@@ -17,7 +17,7 @@ if (!(Test-Path -LiteralPath $keystore)) {
     if ($LASTEXITCODE -ne 0) { throw 'Key generation failed. Inspect secrets.' }
 }
 $tools = Join-Path $SdkPath 'build-tools\36.0.0'
-$apk = Join-Path (Get-Location) 'dist\Zhuye-0.7.7.apk'
+$apk = Join-Path (Get-Location) 'dist\Zhuye-0.7.8.apk'
 & "$tools\zipalign.exe" -f -p 4 app\build\outputs\apk\release\app-release-unsigned.apk dist\aligned.apk
 if ($LASTEXITCODE -ne 0) { throw 'Alignment failed' }
 & "$tools\apksigner.bat" sign --ks $keystore --ks-key-alias zhuye-internal --ks-pass "file:$passfile" --out $apk dist\aligned.apk

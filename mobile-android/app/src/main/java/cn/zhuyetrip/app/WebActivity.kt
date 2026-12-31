@@ -353,7 +353,8 @@ class WebActivity : ComponentActivity() {
             runOnUiThread {
                 if(pendingBytes!=null){toast("请先完成上一次保存");return@runOnUiThread}
                 pendingBytes=bytes
-                savePicker.launch(Intent(Intent.ACTION_CREATE_DOCUMENT).apply{addCategory(Intent.CATEGORY_OPENABLE);type=mime.takeIf{it.contains('/')}?:"application/octet-stream";putExtra(Intent.EXTRA_TITLE,name.replace(Regex("[/\\\\]"),"_").take(150))})
+                runCatching { savePicker.launch(Intent(Intent.ACTION_CREATE_DOCUMENT).apply{addCategory(Intent.CATEGORY_OPENABLE);type=mime.takeIf{it.contains('/')}?:"application/octet-stream";putExtra(Intent.EXTRA_TITLE,name.replace(Regex("[/\\\\]"),"_").take(150))}) }
+                    .onFailure { pendingBytes=null;toast("未找到文件保存器，请重试") }
             }
         }
         @JavascriptInterface fun speech(){runOnUiThread{runCatching{voice.launch(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_LANGUAGE,"zh-CN"))}.onFailure{web.evaluateJavascript("window.dispatchEvent(new Event('zhuye:speechcancel'))",null);toast("系统语音服务不可用，请直接输入")}}}

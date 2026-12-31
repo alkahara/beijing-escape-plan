@@ -27,6 +27,10 @@ const {chromium}=require(process.env.BIRD_PLAYWRIGHT||'playwright-core');
   const revised=structuredClone(original[0].data);revised.stops[0].minutes=95;await desktop.request.patch(base+'/api/records/'+record.id,{data:{data:revised}});await desktop.reload();await desktop.locator('#date').waitFor();
   const changedDownload=desktop.waitForEvent('download');await desktop.locator('[data-action=export]').click();const changedFile=await changedDownload,changedBuffer=await fs.readFile(await changedFile.path()),changed=JSON.parse(changedBuffer.toString());assert.equal(changed.handoff.sourceId,exported.handoff.sourceId);assert.notEqual(changed.handoff.revision,exported.handoff.revision);
   await phone.locator('#import').setInputFiles({name:'new-version.json',mimeType:'application/json',buffer:changedBuffer});await phone.getByRole('heading',{name:'已有同来源计划',exact:true}).waitFor();await phone.locator('#import-plan [data-close]').click();assert.equal((await read()).length,1);
-  console.log('PASS: desktop export/mobile preview and explicit save, stable source/content revisions, duplicate and alternate-version detection, no overwriting local travel progress or private notes');
+  await phone.evaluate(()=>{window.nativeSaves=[];window.ZhuyeAndroid={save:(name,mime,encoded)=>window.nativeSaves.push({name,mime,encoded})}});
+  await phone.locator('[data-action=export]').click();await phone.waitForFunction(()=>window.nativeSaves.length===1);
+  const saved=await phone.evaluate(()=>window.nativeSaves[0]),nativePlan=JSON.parse(Buffer.from(saved.encoded,'base64').toString('utf8'));
+  assert.equal(saved.mime,'application/json');assert.equal(saved.name,'电脑准备的天津计划.json');assert.equal(nativePlan.title,'电脑准备的天津计划');assert.equal(nativePlan.notes,undefined);assert.equal(nativePlan.expenses,undefined);assert.equal(nativePlan.handoff.sourceId,record.id);
+  console.log('PASS: desktop file download and mobile native-save dispatch preserve Chinese JSON/source IDs; import preview, repeated versions and private record isolation');
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exit(1)});

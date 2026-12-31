@@ -57,7 +57,15 @@ if(a==="import"){$("#import").click();return}
 if(a==="new"){modal('<h2>新的旅行</h2><form id="new"><label>旅行名称<input name="title" required maxlength="100"></label><label>目的地城市<input name="city" required maxlength="100"></label><label>第一个地点<input name="name" required maxlength="100"></label><button class="primary">创建</button></form>');return}
 if(!active)return;
 let d=structuredClone(active.data),node=d.stops?.find(s=>!["done","skipped"].includes(s.state));
-if(a==="export"){const data=normalize(d);delete data.notes;delete data.expenses;data.handoff={sourceId:d.handoff?.sourceId||active.id,revision:await planRevision(data)};const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));link.download=d.title+".json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);return}
+if(a==="export"){
+ const data=normalize(d);delete data.notes;delete data.expenses;data.handoff={sourceId:d.handoff?.sourceId||active.id,revision:await planRevision(data)};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),name=d.title+'.json';
+ if(window.ZhuyeAndroid?.save){
+  const encoded=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(Error('计划读取失败，请重试'));reader.readAsDataURL(blob)});
+  window.ZhuyeAndroid.save(name,'application/json',encoded);return;
+ }
+ const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);return;
+}
 if(a==="print"){window.print();return}
 if(a==="save"||a==="final"){d.date=$("#date").value;d.budget=Number($("#budget").value);if(!d.date||!Number.isFinite(d.budget)||d.budget<0)throw Error("请填写日期与预算");if(!d.stops.length)throw Error("请先添加地点");if(a==="final"){d.status="ready";d.version=(d.version||0)+1;view="day"}await save(d);message(a==="final"?"已定稿":"已保存");return}
 if(a==="add"){editStop();return}
