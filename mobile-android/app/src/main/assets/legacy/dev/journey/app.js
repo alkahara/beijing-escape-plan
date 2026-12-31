@@ -27,7 +27,16 @@ function normalize(data){
  const result={title:data.title,date:String(data.date||""),city:String(data.city||data.cities?.[0]||"").slice(0,100),budget:Math.max(0,Number(data.budget)||0),cities:Array.isArray(data.cities)?data.cities:[],stops:items,status:"draft",notes:[],expenses:[],version:1};
  for(const key of ["startAt","dayStarts","returnDeparture","returnArrival","returnDeadline","returnMaximum","budgetMaximum","allowTimeIncrease","allowBudgetIncrease","costs","endDate","reminders","checklist","preferences","outbound","returnTrain","lodging","returnBufferMinutes","returnTravelMinutes"])if(data[key]!==undefined)result[key]=structuredClone(data[key]);
  if(Array.isArray(data.foodPreferences))result.foodPreferences=data.foodPreferences.filter(p=>p&&typeof p.name==='string').slice(0,100).map(p=>({placeId:String(p.placeId||'').slice(0,100),name:p.name.slice(0,100)}));
+ if(data.handoff!==undefined){
+  if(!data.handoff||!/^[-a-zA-Z0-9_]{1,100}$/.test(data.handoff.sourceId)||!/^[a-f0-9]{64}$/.test(data.handoff.revision))throw Error('计划来源格式不正确');
+  result.handoff={sourceId:data.handoff.sourceId,revision:data.handoff.revision};
+ }
  return result;
+}
+async function planRevision(plan){
+ const content=normalize(plan);delete content.handoff;delete content.notes;delete content.expenses;
+ const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(content)));
+ return [...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('');
 }
 async function create(data){const r=await api("records","POST",{kind:"trip",data:normalize(data)});await refresh();active=records.find(t=>t.id===r.id);view="edit";render()}
 function render(){
@@ -48,7 +57,7 @@ if(a==="import"){$("#import").click();return}
 if(a==="new"){modal('<h2>新的旅行</h2><form id="new"><label>旅行名称<input name="title" required maxlength="100"></label><label>目的地城市<input name="city" required maxlength="100"></label><label>第一个地点<input name="name" required maxlength="100"></label><button class="primary">创建</button></form>');return}
 if(!active)return;
 let d=structuredClone(active.data),node=d.stops?.find(s=>!["done","skipped"].includes(s.state));
-if(a==="export"){const data=normalize(d);delete data.notes;delete data.expenses;const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));link.download=d.title+".json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);return}
+if(a==="export"){const data=normalize(d);delete data.notes;delete data.expenses;data.handoff={sourceId:d.handoff?.sourceId||active.id,revision:await planRevision(data)};const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));link.download=d.title+".json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);return}
 if(a==="print"){window.print();return}
 if(a==="save"||a==="final"){d.date=$("#date").value;d.budget=Number($("#budget").value);if(!d.date||!Number.isFinite(d.budget)||d.budget<0)throw Error("请填写日期与预算");if(!d.stops.length)throw Error("请先添加地点");if(a==="final"){d.status="ready";d.version=(d.version||0)+1;view="day"}await save(d);message(a==="final"?"已定稿":"已保存");return}
 if(a==="add"){editStop();return}
@@ -95,10 +104,15 @@ await save(d);$("#modal").close();
 $("#import").addEventListener("change",async e=>{try{
  const file=e.target.files[0];if(!file)return;if(file.size>1_000_000)throw Error("文件过大");
  pendingImport=null;const plan=normalize(JSON.parse(await file.text()));
+ const revision=await planRevision(plan);
+ if(plan.handoff&&plan.handoff.revision!==revision)throw Error('计划内容与版本标记不一致，请重新导出');
+ plan.handoff={sourceId:plan.handoff?.sourceId||'file-'+revision.slice(0,32),revision};
+ await refresh();const related=records.filter(r=>r.data.handoff?.sourceId===plan.handoff.sourceId);
+ const duplicate=related.some(r=>r.data.handoff.revision===revision);
  const missing=[];if(!plan.city)missing.push('目的地');if(!plan.date)missing.push('出发日期');
  if(!plan.outbound?.confirmed)missing.push('已确认去程');if(!plan.returnTrain?.confirmed)missing.push('已确认返程');
  if(plan.stops.some(s=>s.latitude===undefined||s.longitude===undefined))missing.push('部分地点坐标');
- modal('<h2>导入计划</h2><h3>'+esc(plan.title)+'</h3><p>'+esc(plan.city||'目的地待补充')+' · '+esc(plan.date||'日期待补充')+'</p><ol>'+plan.stops.map(s=>'<li>'+esc(s.name)+' · '+s.minutes+' 分钟</li>').join('')+'</ol>'+(missing.length?'<h3>待补充</h3><ul>'+missing.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>':'')+'<form id="import-plan"><div class="actions"><button type="submit" class="primary">确认导入</button><button type="button" data-close>取消</button></div></form>');
+ modal('<h2>导入计划</h2><h3>'+esc(plan.title)+'</h3><p>'+esc(plan.city||'目的地待补充')+' · '+esc(plan.date||'日期待补充')+'</p>'+(related.length?'<h3>'+esc(duplicate?'此版本已导入':'已有同来源计划')+'</h3><ul>'+related.map(r=>'<li>'+esc(r.data.title)+'</li>').join('')+'</ul>':'')+'<ol>'+plan.stops.map(s=>'<li>'+esc(s.name)+' · '+s.minutes+' 分钟</li>').join('')+'</ol>'+(missing.length?'<h3>待补充</h3><ul>'+missing.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>':'')+'<form id="import-plan"><div class="actions"><button type="submit" class="primary">'+(related.length?'另存一份':'确认导入')+'</button><button type="button" data-close>取消</button></div></form>');
  pendingImport=plan;
 }catch(err){message(err.message)}finally{e.target.value=""}});
 (async()=>{
