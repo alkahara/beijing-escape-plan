@@ -1,5 +1,6 @@
 "use strict";
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PLAN_FILE_LIMIT=1_000_000;
 let records=[],active=null,view="home",saving=false,pendingImport=null;
 async function api(path,method="GET",data){const r=await fetch("/api/"+path,{method,headers:{"Content-Type":"application/json"},body:data?JSON.stringify(data):undefined});const body=await r.json();if(!r.ok){const error=Error(body.error||"操作未完成");error.status=r.status;throw error}return body}
 function message(s){$("#message").textContent=s;$("#message").style.display="block";setTimeout(()=>$("#message").style.display="none",3500)}
@@ -12,6 +13,7 @@ function current(){return stops().find(s=>!["done","skipped"].includes(s.state))
 async function save(data){if(saving)throw Error("正在保存");saving=true;try{await api("records/"+active.id,"PATCH",{data});active.data=data;await refresh()}finally{saving=false}render()}
 function cleanStop(s,i){
  if(!s||typeof s.name!=="string"||!s.name.trim())throw Error("地点名称不能为空");
+ if(s.id!=null&&(typeof s.id!=='string'||!s.id.trim()||s.id.length>100))throw Error('地点编号须为1至100个字符');
  const result={id:s.id||crypto.randomUUID(),name:s.name.trim().slice(0,100),minutes:Math.max(5,Math.min(1440,Number(s.minutes)||60)),intro:String(s.intro||"").slice(0,3000),locked:!!s.locked,reserved:!!s.reserved,appointment:String(s.appointment||""),state:"pending",order:i};
  for(const key of ["placeId","startAt","windowStart","windowEnd","transport","experience","coordinateSystem","routeSource"])if(typeof s[key]==="string")result[key]=s[key].slice(0,200);
  if(Number.isInteger(s.day)&&s.day>0&&s.day<=30)result.day=s.day;
@@ -63,6 +65,7 @@ let d=structuredClone(active.data),node=d.stops?.find(s=>!["done","skipped"].inc
 if(a==="export"){
  const data=normalize(d);delete data.notes;delete data.expenses;data.handoff={sourceId:d.handoff?.sourceId||active.id,revision:await planRevision(data)};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),name=d.title+'.json';
+ if(blob.size>PLAN_FILE_LIMIT)throw Error('计划文件超过1 MB，请精简后导出');
  if(window.ZhuyeAndroid?.save){
   const encoded=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(Error('计划读取失败，请重试'));reader.readAsDataURL(blob)});
   window.ZhuyeAndroid.save(name,'application/json',encoded);return;
@@ -113,7 +116,7 @@ if(f.id==="stay"){const n=Number(v.minutes),index=d.stops.findIndex(s=>!["done",
 await save(d);$("#modal").close();
 }catch(err){message(err.message)}});
 $("#import").addEventListener("change",async e=>{try{
- const file=e.target.files[0];if(!file)return;if(file.size>1_000_000)throw Error("文件过大");
+ const file=e.target.files[0];if(!file)return;if(file.size>PLAN_FILE_LIMIT)throw Error("文件过大");
  pendingImport=null;const raw=JSON.parse(await file.text()),plan=normalize(raw);
  if(!plan.handoff){
   const source=raw.stops||raw.nodes||raw.cities.map(name=>({name}));
