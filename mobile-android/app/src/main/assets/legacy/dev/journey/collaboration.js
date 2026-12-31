@@ -1,7 +1,13 @@
 (() => {
- let room=null,polling=false,pending=0,operations=Promise.resolve(),shelfRequest=0;
+ let room=null,polling=false,pending=0,operations=Promise.resolve(),shelfRequest=0,connectionEpoch=0;
  const submitting=new WeakSet();
  const drafts=new Map();
+ window.addEventListener('zhuye:shared-connection-changed',()=>{connectionEpoch++;shelfRequest++;drafts.clear();room=null;view='groups'});
+ async function teamApi(path,method,data){
+  const epoch=connectionEpoch,result=await api(path,method,data);
+  if(epoch!==connectionEpoch)throw Error('同行连接已变更，请重新打开计划');
+  return result;
+ }
  const draftId=(id,key='')=>JSON.stringify([id,key]);
  function restoreDraft(form,key=''){
   form.dataset.draftId=draftId(room.id,key);
@@ -11,14 +17,14 @@
   const form=event.target.closest('#team-comment');if(!form?.dataset.draftId)return;
   const value=form.elements.text.value;if(value)drafts.set(form.dataset.draftId,value);else drafts.delete(form.dataset.draftId);
  });
- const run=(operation,onError)=>{pending++;operations=operations.catch(()=>{}).then(operation).catch(err=>{onError?.(err);message(err.message)}).finally(()=>pending--);return operations};
- const request=(action,data={})=>api('collaboration/'+room.id+'/'+action,'POST',{revision:room.revision,...data});
+ const run=(operation,onError)=>{const epoch=connectionEpoch;pending++;operations=operations.catch(()=>{}).then(()=>epoch===connectionEpoch?operation():undefined).catch(err=>{onError?.(err);message(err.message)}).finally(()=>pending--);return operations};
+ const request=(action,data={})=>teamApi('collaboration/'+room.id+'/'+action,'POST',{revision:room.revision,...data});
  const btn=(label,action,key="")=>'<button type="button" data-team="'+action+'" data-key="'+esc(key)+'">'+label+'</button>';
  async function shelf(){
   const sequence=++shelfRequest;view='groups';
   $('#app').innerHTML='<h1>同行计划</h1><div class="actions">'+btn('发起同行','create')+btn('加入同行','join')+btn('重新连接','reload')+'</div><div id="team-rooms" role="status">连接中…</div>';
   try{
-   const result=await api('collaboration');
+   const result=await teamApi('collaboration');
    if(view!=='groups'||sequence!==shelfRequest)return;
    $('#team-rooms').innerHTML=result.items.map(r=>'<button class="book" data-team="open" data-key="'+esc(r.id)+'"><strong>'+esc(r.title)+'</strong>'+esc(r.city)+' · '+r.members.length+'人</button>').join('')||'<p>还没有同行计划</p>';
   }catch(error){
@@ -34,11 +40,11 @@
   restoreDraft($('#app #team-comment'));
  }
  window.renderAdditional=page=>{if(page==='groups'){shelf().catch(e=>message(e.message));return true}if(page==='group'){display();return true}return false};
- async function load(id){const next=(await api('collaboration/'+id)).room;if(!room||room.id!==next.id||next.revision>=room.revision)room=next;view='group';display()}
+ async function load(id){const next=(await teamApi('collaboration/'+id)).room;if(!room||room.id!==next.id||next.revision>=room.revision)room=next;view='group';display()}
  setInterval(async()=>{
   if(view!=='group'||!room||polling||pending||$('#modal').open||document.activeElement?.closest('form'))return;
   polling=true;
-  try{const latest=(await api('collaboration/'+room.id)).room;if(!pending&&!$('#modal').open&&!document.activeElement?.closest('form')&&view==='group'&&latest.id===room.id&&latest.revision>room.revision){room=latest;display()}}catch(error){message(error.message)}finally{polling=false}
+  try{const latest=(await teamApi('collaboration/'+room.id)).room;if(!pending&&!$('#modal').open&&!document.activeElement?.closest('form')&&view==='group'&&latest.id===room.id&&latest.revision>room.revision){room=latest;display()}}catch(error){message(error.message)}finally{polling=false}
  },5000);
  document.addEventListener('click',e=>{
   if(e.target.closest('[data-group-home]')){e.stopImmediatePropagation();shelf().catch(err=>message(err.message));return}
@@ -50,7 +56,7 @@
    if(a==='refresh')return load(room.id);
    if(a==='recover-edit'){
     const form=b.closest('form');if(!form||submitting.has(form))return;
-    const latest=(await api('collaboration/'+room.id)).room;
+    const latest=(await teamApi('collaboration/'+room.id)).room;
     const item=latest.items.find(i=>i.key===form.elements.key.value);
     if(!item)throw Error('地点已移除');
     room=latest;room=(await request('lock',{key:item.key})).room;
@@ -84,8 +90,8 @@
   submitting.add(f);buttons.forEach(b=>b.disabled=true);
   run(async()=>{
    const d=Object.fromEntries(formData),a=f.id.slice(5);
-   if(a==='create'){const result=await api('collaboration','POST',d);room=result.room;view='group';$('#modal').close();display();await window.ZhuyeShared.showInvitation(result.invite);return}
-   if(a==='join'){const parsed=window.ZhuyeInvite.parse(d.invite);if(parsed.service){const connection=await api('shared-service');if(!connection.connected||connection.url!==parsed.service){window.ZhuyeInvite.remember(parsed);await window.ZhuyeShared.settings(parsed.service);return}}d.invite=parsed.invite;room=(await api('collaboration/join','POST',d)).room;view='group';window.ZhuyeInvite.clear()}
+   if(a==='create'){const result=await teamApi('collaboration','POST',d);room=result.room;view='group';$('#modal').close();display();await window.ZhuyeShared.showInvitation(result.invite);return}
+   if(a==='join'){const parsed=window.ZhuyeInvite.parse(d.invite);if(parsed.service){const connection=await api('shared-service');if(!connection.connected||connection.url!==parsed.service){window.ZhuyeInvite.remember(parsed);await window.ZhuyeShared.settings(parsed.service);return}}d.invite=parsed.invite;room=(await teamApi('collaboration/join','POST',d)).room;view='group';window.ZhuyeInvite.clear()}
    if(a==='comment'){
     room=(await request('comment',d)).room;
     if(drafts.get(f.dataset.draftId)===d.text)drafts.delete(f.dataset.draftId);
