@@ -35,6 +35,9 @@ function normalize(data){
 }
 async function planRevision(plan){
  const content=normalize(plan);delete content.handoff;delete content.notes;delete content.expenses;
+ return contentDigest(content);
+}
+async function contentDigest(content){
  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(content)));
  return [...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('');
 }
@@ -111,7 +114,16 @@ await save(d);$("#modal").close();
 }catch(err){message(err.message)}});
 $("#import").addEventListener("change",async e=>{try{
  const file=e.target.files[0];if(!file)return;if(file.size>1_000_000)throw Error("文件过大");
- pendingImport=null;const plan=normalize(JSON.parse(await file.text()));
+ pendingImport=null;const raw=JSON.parse(await file.text()),plan=normalize(raw);
+ if(!plan.handoff){
+  const source=raw.stops||raw.nodes||raw.cities.map(name=>({name}));
+  const missingIds=source.map((s,i)=>!s.id?i:-1).filter(i=>i>=0);
+  if(missingIds.length){
+   const seedPlan=structuredClone(plan);for(const i of missingIds)delete seedPlan.stops[i].id;
+   const seed=await contentDigest(seedPlan);
+   for(const i of missingIds)plan.stops[i].id='legacy-'+seed.slice(0,32)+'-'+i;
+  }
+ }
  const revision=await planRevision(plan);
  if(plan.handoff&&plan.handoff.revision!==revision)throw Error('计划内容与版本标记不一致，请重新导出');
  plan.handoff={sourceId:plan.handoff?.sourceId||'file-'+revision.slice(0,32),revision};
