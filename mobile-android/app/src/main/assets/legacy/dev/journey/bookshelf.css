@@ -1,0 +1,8 @@
+#import[hidden]{display:none!important}
+.bookshelf-grid{grid-auto-rows:224px}
+.bookshelf-grid .book{height:100%;min-height:0;display:flex;flex-direction:column;align-items:flex-start;gap:10px;overflow:hidden}
+.bookshelf-grid .book strong{margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.bookshelf-grid .book-status{margin-top:auto}
+.bookshelf-grid .completed-stamp{border:2px dashed #b57662;color:#9b5745;border-radius:4px;padding:2px 7px;transform:rotate(-7deg);font-weight:650}
+.bookshelf-grid .new-book{align-items:center;justify-content:center}
+@media(max-width:700px){.bookshelf-grid{grid-auto-rows:190px}.bookshelf-grid .book{gap:8px}.bookshelf-grid .book strong{padding-right:8px}}
