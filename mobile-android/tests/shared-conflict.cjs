@@ -23,6 +23,9 @@ const {chromium}=require(process.env.BIRD_PLAYWRIGHT||'playwright-core');
   const before=(await(await page.request.get(base+'/api/collaboration/'+room.id)).json()).room;assert.equal(before.items[0].node.minutes,60);
   await page.locator('#team-edit button').first().click();await page.getByRole('heading',{name:'修改批注'}).waitFor();assert.equal(edits,2);
   const after=(await(await page.request.get(base+'/api/collaboration/'+room.id)).json()).room;assert.equal(after.items[0].node.minutes,95);assert.equal(after.date,'2027-01-03');
-  console.log('PASS: stale node edit preserves input; explicit refresh reacquires editing rights and shows current value; only explicit save writes the change');
+  await page.locator('[data-team=edit]').click();await page.locator('#team-edit [name=minutes]').fill('150');await page.locator('[data-team=unlock]').click();await page.waitForFunction(()=>!document.querySelector('#modal').open);await page.waitForTimeout(400);
+  assert.equal(edits,2,'cancel must not submit the edit form');
+  const cancelled=(await(await page.request.get(base+'/api/collaboration/'+room.id)).json()).room;assert.equal(cancelled.items[0].node.minutes,95);
+  console.log('PASS: stale edit recovery requires explicit save; cancel releases editor without sending an edit or changing the node');
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exit(1)});

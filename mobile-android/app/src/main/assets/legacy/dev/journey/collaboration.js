@@ -13,7 +13,7 @@
  });
  const run=(operation,onError)=>{pending++;operations=operations.catch(()=>{}).then(operation).catch(err=>{onError?.(err);message(err.message)}).finally(()=>pending--);return operations};
  const request=(action,data={})=>api('collaboration/'+room.id+'/'+action,'POST',{revision:room.revision,...data});
- const btn=(label,action,key="")=>'<button data-team="'+action+'" data-key="'+esc(key)+'">'+label+'</button>';
+ const btn=(label,action,key="")=>'<button type="button" data-team="'+action+'" data-key="'+esc(key)+'">'+label+'</button>';
  async function shelf(){
   const sequence=++shelfRequest;view='groups';
   $('#app').innerHTML='<h1>同行计划</h1><div class="actions">'+btn('发起同行','create')+btn('加入同行','join')+btn('重新连接','reload')+'</div><div id="team-rooms" role="status">连接中…</div>';
