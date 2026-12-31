@@ -1,6 +1,6 @@
 "use strict";
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let records=[],active=null,view="home",saving=false;
+let records=[],active=null,view="home",saving=false,pendingImport=null;
 async function api(path,method="GET",data){const r=await fetch("/api/"+path,{method,headers:{"Content-Type":"application/json"},body:data?JSON.stringify(data):undefined});const body=await r.json();if(!r.ok){const error=Error(body.error||"操作未完成");error.status=r.status;throw error}return body}
 function message(s){$("#message").textContent=s;$("#message").style.display="block";setTimeout(()=>$("#message").style.display="none",3500)}
 function button(s,a,cls=""){return '<button class="'+cls+'" data-action="'+a+'">'+esc(s)+'</button>'}
@@ -74,6 +74,12 @@ function editStop(index){
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;Promise.resolve().then(async()=>{if(b.dataset.action)return action(b.dataset.action);if(b.dataset.id){active=records.find(r=>r.id===b.dataset.id);if(!active.data.stops){active.data=normalize(active.data);await save(active.data)}view=["ready","travelling","paused"].includes(active.data.status)?"day":active.data.status==="finished"?"review":"edit";render()}if(b.dataset.edit!==undefined)editStop(Number(b.dataset.edit));if(b.dataset.move!==undefined){const i=Number(b.dataset.move);if(i>0){const d=structuredClone(active.data);[d.stops[i-1],d.stops[i]]=[d.stops[i],d.stops[i-1]];await save(d)}}}).catch(e=>message(e.message))});
 document.addEventListener("submit",async e=>{if(e.target.tagName!=="FORM")return;e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));try{
 if(f.id==="new"){await create({title:v.title,city:v.city,cities:[v.city],stops:[{name:v.name}]});$("#modal").close();return}
+if(f.id==="import-plan"){
+ if(!pendingImport)return;
+ const submit=f.querySelector('button[type=submit]');if(submit.disabled)return;submit.disabled=true;
+ try{await create(pendingImport);pendingImport=null;$("#modal").close()}finally{submit.disabled=false}
+ return;
+}
 const d=structuredClone(active.data);
 if(f.id==="stop"){const i=f.dataset.index;const s=cleanStop({...v,locked:!!f.locked.checked,reserved:!!f.reserved.checked},i===""?d.stops.length:Number(i));if(i==="")d.stops.push(s);else d.stops[Number(i)]={...d.stops[Number(i)],...s,id:d.stops[Number(i)].id,state:d.stops[Number(i)].state}}
 if(f.id==="expense"){const amount=Number(v.amount);if(!Number.isFinite(amount)||amount<=0)throw Error("金额不正确");d.expenses=[...(d.expenses||[]),{amount,category:v.category,at:new Date().toISOString()}]}
@@ -86,7 +92,15 @@ if(f.id==="note"){
 if(f.id==="stay"){const n=Number(v.minutes),index=d.stops.findIndex(s=>!["done","skipped"].includes(s.state));const affected=d.stops.slice(index+1);if(!confirm("增加"+n+"分钟\n"+(affected.length?affected.map(s=>s.name+(s.reserved?" · 已预约":"")).join("\n"):"没有后续地点")+"\n交通及返程时间尚未核验，确认调整？"))return;d.stops[index].minutes+=n;d.changes=[...(d.changes||[]),{stopId:d.stops[index].id,minutes:n,at:new Date().toISOString()}]}
 await save(d);$("#modal").close();
 }catch(err){message(err.message)}});
-$("#import").addEventListener("change",async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>1_000_000)throw Error("文件过大");await create(JSON.parse(await file.text()))}catch(err){message(err.message)}finally{e.target.value=""}});
+$("#import").addEventListener("change",async e=>{try{
+ const file=e.target.files[0];if(!file)return;if(file.size>1_000_000)throw Error("文件过大");
+ pendingImport=null;const plan=normalize(JSON.parse(await file.text()));
+ const missing=[];if(!plan.city)missing.push('目的地');if(!plan.date)missing.push('出发日期');
+ if(!plan.outbound?.confirmed)missing.push('已确认去程');if(!plan.returnTrain?.confirmed)missing.push('已确认返程');
+ if(plan.stops.some(s=>s.latitude===undefined||s.longitude===undefined))missing.push('部分地点坐标');
+ modal('<h2>导入计划</h2><h3>'+esc(plan.title)+'</h3><p>'+esc(plan.city||'目的地待补充')+' · '+esc(plan.date||'日期待补充')+'</p><ol>'+plan.stops.map(s=>'<li>'+esc(s.name)+' · '+s.minutes+' 分钟</li>').join('')+'</ol>'+(missing.length?'<h3>待补充</h3><ul>'+missing.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>':'')+'<form id="import-plan"><div class="actions"><button type="submit" class="primary">确认导入</button><button type="button" data-close>取消</button></div></form>');
+ pendingImport=plan;
+}catch(err){message(err.message)}finally{e.target.value=""}});
 (async()=>{
  try{
   const me=await api("me");
